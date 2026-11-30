@@ -83,6 +83,7 @@ const ACTION_LABELS = {
   code: 'code',
   doi: 'doi',
   preprint: 'preprint',
+  poster: 'poster',
 };
 
 // Module scope so the carousel's memoised card list stays stable across re-renders.

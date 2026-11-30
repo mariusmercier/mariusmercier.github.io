@@ -36,6 +36,7 @@ const publications = {
         pdf: 'https://mariusmercier.github.io/files/Mercier-2026a.pdf',
         code: 'https://github.com/mariusmercier/paper_numeric_competence/tree/cogsci-2026',
         doi: 'https://escholarship.org/uc/item/8j0508qk',
+        poster: 'https://doi.org/10.48448/vhn3-y147',
       },
     },
     {
@@ -55,6 +56,7 @@ const publications = {
         esm: 'https://ars.els-cdn.com/content/image/1-s2.0-S0010027726001009-mmc1.pdf',
         code: 'https://github.com/mariusmercier/paper_inferring_competence',
         doi: 'https://doi.org/10.1016/j.cognition.2026.106533',
+        poster: 'https://doi.org/10.48448/24ys-q250',
       },
     },
     {

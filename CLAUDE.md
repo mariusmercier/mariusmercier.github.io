@@ -121,7 +121,7 @@ Key settings in `next.config.js`:
 - Update `src/data/about.md` for bio content
 - Modify `src/data/contact.js` for social media links
 - Update `src/data/resume/` files for CV information
-- Update `src/data/publications.js` to add/edit publications (PDF, code, DOI, ESM links)
+- Update `src/data/publications.js` to add/edit publications (PDF, code, DOI, ESM, preprint, poster links)
 
 ### Adding a Publication PDF
 - Drop the file in `public/files/` (e.g. `Mercier-2026a.pdf`)
