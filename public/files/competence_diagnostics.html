@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Social metacognition model diagnostics</title>
+<style>
+:root{color-scheme:light;--ink:#172e37;--muted:#52666b;--edge:#dce1dc;--paper:#f5f6f1;--teal:#186c66;--easy:#3A9AB2;--medium:#DCCB4E;--hard:#F11B00;--font:Inter,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased}main{max-width:1390px;margin:auto;padding:32px clamp(16px,3.8vw,60px) 40px}header{margin-bottom:23px}h1{font-family:"Iowan Old Style",Baskerville,Georgia,serif;font-size:clamp(34px,3.8vw,55px);font-weight:500;line-height:1.04;letter-spacing:-.043em;margin:0 0 9px}header p{margin:0;font-size:15.5px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(305px,.88fr);gap:20px;align-items:start}.left{display:grid;gap:14px;min-width:0;position:sticky;top:15px}.card{background:#fff;border:1px solid var(--edge);border-radius:13px}.chartcard{overflow:hidden;padding:18px 22px 10px}.charthead,.tablehead,.railhead{display:flex;align-items:center;justify-content:space-between;gap:10px}h2{font-size:17px;line-height:1.25;font-weight:650;letter-spacing:-.026em;margin:0}.status{white-space:nowrap;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.status.pending{color:var(--teal)}
+.legend{display:flex;gap:10px 24px;flex-wrap:wrap;margin:15px 0 6px;font-size:12px;color:#3a4b50}.legendgroup,.legenditem{display:inline-flex;align-items:center;gap:6px}.legendgroup{gap:12px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c)}.linekey{width:24px;border-top:2px solid #42535a;display:inline-block}.linekey.dashed{border-top-style:dashed}
+#plot{width:100%;height:clamp(290px,33vw,417px);display:block;touch-action:pan-y}svg text{font-family:var(--font);fill:var(--muted);font-size:12px}svg .axis{fill:var(--ink);font-size:12px;font-weight:550}.bgline{stroke:#dbe2e2;stroke-width:1}svg .series{fill:none;stroke-width:2.55;stroke-linecap:round;stroke-linejoin:round}.axisbase{stroke:#9cabac;stroke-width:1}.legenditem span:last-child{white-space:nowrap}
+.readout{padding:16px 21px 12px}.tablehead{margin-bottom:7px}.tablehead label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}select,button,input{font:inherit;color:inherit}select,button.reset{background:white;border:1px solid #ccd6d2;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer}select:hover,button.reset:hover{border-color:var(--teal)}table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;font-size:13px;table-layout:fixed}th,td{text-align:right;padding:6px 2px;border-top:1px solid #e8ebe8}thead th{border-top:0;font-weight:550;color:var(--muted)}th:first-child{text-align:left}tbody th{font-weight:500}.tn{display:block;color:var(--muted);font-size:10px}.pct{font-size:17px;font-weight:620}.readout .dot{width:7px;height:7px;margin-right:4px}.readout .linekey{margin-right:5px;width:16px}.note{font-size:12px;color:var(--muted);margin:7px 0 0}
+.rail{padding:17px 19px 13px}.railhead{padding-bottom:10px}.reset{font-weight:550}.paramgroup{border:0;border-top:1px solid var(--edge);padding:11px 0 8px;margin:0}.paramgroup h3{margin:0 0 6px;font-size:12px;font-weight:650;color:var(--teal)}.param{padding:3px 0}.paramrow{display:flex;align-items:center;justify-content:space-between;gap:9px}.param label{font-size:13px;font-weight:520;display:flex;align-items:baseline;gap:9px}.sym{font-family:Georgia,serif;font-style:italic;display:inline-block;font-size:17px;min-width:23px;color:var(--ink)}.sym sub{font-size:65%}.num,.banknum{border:1px solid #d5ddda;background:#fafbf8;border-radius:5px;width:60px;text-align:right;font-size:12px;line-height:22px;font-variant-numeric:tabular-nums;padding:0 5px}.num{appearance:textfield;-moz-appearance:textfield}.num::-webkit-inner-spin-button,.num::-webkit-outer-spin-button{appearance:none}.slider{width:100%;margin:1px 0 3px;appearance:none;background:transparent;height:15px;cursor:pointer;display:block}.slider::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,#438680 var(--progress),#dde4df var(--progress));border-radius:5px}.slider::-moz-range-track{height:3px;background:#dde4df}.slider::-moz-range-progress{height:3px;background:#438680}.slider::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border:2px solid #fff;box-shadow:0 0 0 1px #498079;background:#28736c;border-radius:50%;margin-top:-4.5px}.slider::-moz-range-thumb{width:9px;height:9px;border:2px solid #fff;border-radius:50%;background:#28736c;box-shadow:0 0 0 1px #498079}:focus-visible{outline:2px solid #2d847a;outline-offset:3px}.details{border-top:1px solid var(--edge);font-size:13px}.details summary{cursor:pointer;padding:9px 0 4px;font-size:13px;font-weight:600}.details p{color:var(--muted);font-size:12px;margin:6px 0}.bank{display:flex;gap:10px;justify-content:space-between}.bank label{font-size:12px;color:var(--muted)}.banknum{display:block;width:100%;text-align:left}.bankmsg{min-height:1em}.details dl{margin:7px 0;font-size:12px}.details dt{font-weight:650;margin-top:8px}.details dd{margin:1px 0;color:var(--muted)}noscript p{background:white;border:1px solid var(--edge);padding:16px}
+@media(min-width:1000px) and (max-height:780px){main{padding-top:23px}header{margin-bottom:17px}#plot{height:clamp(285px,42vh,355px)}.paramgroup{padding-top:7px;padding-bottom:5px}}
+@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr) 280px;gap:12px}main{padding:22px 15px}.chartcard,.readout,.rail{padding-left:13px;padding-right:13px}.legend{gap:5px 12px}.legendgroup{gap:8px}.status{font-size:11px}.tablehead{flex-wrap:wrap}}
+@media(max-width:690px){main{padding:20px 10px}.layout{display:flex;flex-direction:column;gap:12px}.left{display:contents}.chartcard,.readout,.rail{width:100%}.chartcard{order:1;padding:12px 10px 3px;z-index:2;position:sticky;top:0}.rail{order:2}.readout{order:3}#plot{height:clamp(192px,30vh,270px)}.legend{font-size:11px;margin:7px 0 1px}.legendgroup{gap:10px}header{margin-bottom:14px}header p{font-size:14px}.rail{padding:14px 17px}.paramgroup{padding:9px 0}.param{padding:4px 0}.slider{height:20px}.charthead h2{font-size:15px}.status{font-size:10px}.readout .tablehead{flex-wrap:nowrap}.tablehead label{font-size:11px}}
+@media(max-height:500px){.chartcard,.left{position:static}}
+main{max-width:1480px;padding-top:22px}
+header{margin-bottom:16px}h1{font-size:clamp(31px,3.3vw,48px)}
+.left{position:static;gap:12px}.rail{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+.chartcard{padding:14px 18px 6px}#plot{height:clamp(202px,30vh,310px)}
+.legend{margin:8px 0 0}.paneldesc{font-size:12.5px;line-height:1.35;color:var(--muted);margin:5px 0 0}
+.diaggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+.diagnostic{min-width:0;padding:13px 15px 10px;display:flex;flex-direction:column}
+.diagnostic .paneldesc{min-height:2.7em}.diagnostic svg{display:block;width:100%;height:clamp(168px,24vh,235px)}
+.minilegend{display:flex;gap:14px;margin:9px 0 3px;color:var(--muted);font-size:11px}
+.diagkey{border-top:1.6px dashed #82908d;width:23px}
+.chartfoot{color:var(--muted);font-size:11.5px;margin:6px 0 0;line-height:1.35}.chartfoot span{font-weight:600;color:var(--ink)}
+.readout{padding:9px 16px}.readout summary{font-weight:600;font-size:13px;cursor:pointer}.readout .tablehead{margin:10px 0 0}.readout .tablehead>span{font-size:12px;color:var(--muted)}
+#settingsToggle{display:none}
+@media(min-width:691px) and (max-width:980px){.layout{grid-template-columns:minmax(0,1fr) 254px}.rail{padding:12px}.diagnostic{padding:12px 8px}.diaggrid{gap:7px}.diagnostic h2{font-size:15px}.diagnostic .paneldesc{min-height:4.1em}}
+@media(max-width:690px){main{padding-bottom:64px}.layout{gap:10px}.left{display:contents}.chartcard{order:1;position:static}.diaggrid{order:2;width:100%}.readout{order:3}#plot{height:210px}.diagnostic svg{height:185px}.diagnostic{padding:11px}
+#settingsToggle{display:block;position:fixed;right:13px;bottom:12px;z-index:5;background:var(--ink);color:white;border:0;border-radius:20px;padding:8px 15px;font-size:13px;box-shadow:0 2px 6px #21323825}
+.rail{display:none}.editing .rail{display:block;z-index:4;position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;height:min(40dvh,310px);max-height:45vh;overflow:auto;border-radius:12px 12px 0 0;box-shadow:0 -4px 16px #2132381c}.editing #settingsToggle{bottom:min(40dvh,310px)}.editing main{padding-bottom:45vh}}
+@media(max-width:510px){.diaggrid{grid-template-columns:1fr}.diagnostic .paneldesc{min-height:0}.minilegend{margin-top:7px}.diagnostic svg{height:195px}}
+
+.comparison{padding:14px 18px 10px;min-width:0}.compfacets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.compfacets h3{text-align:center;font-size:13px;font-weight:600;margin:2px 0 0}.compfacets svg{display:block;width:100%;height:clamp(170px,23vh,220px)}.compnumbers{margin-top:7px}.compnumbers summary{font-size:12px;cursor:pointer;color:var(--teal);font-weight:600}.compnumbers>div{overflow:auto}.compnumbers table{min-width:450px;table-layout:auto;font-size:12px}.compnumbers td:first-child,.compnumbers th:first-child{text-align:left}.compnumbers th,.compnumbers td{padding:3px}
+@media(max-width:690px){.comparison{order:2;width:100%;padding:12px}.compfacets{gap:4px}}
+@media(max-width:430px){.compfacets{grid-template-columns:1fr}.compfacets svg{height:170px}}
+</style>
+</head>
+<body><main>
+<header><h1>Social metacognition model diagnostics</h1></header>
+<noscript><p>Open this HTML in a browser with JavaScript enabled to use the model controls.</p></noscript>
+<div class="layout"><div class="left">
+<section class="card chartcard" aria-labelledby="charttitle">
+<div class="charthead"><h2 id="charttitle">Inferring competence from one answer</h2><span class="status" id="status" role="status">20,000 participants</span></div>
+<p class="paneldesc">Mean accuracy on the other 14 questions, given the target answer.</p><div class="legend" aria-label="Chart legend">
+<div class="legendgroup" aria-label="Target difficulty"><span class="legenditem"><i class="dot" style="--c:var(--easy)"></i>Easy</span><span class="legenditem"><i class="dot" style="--c:var(--medium)"></i>Medium</span><span class="legenditem"><i class="dot" style="--c:var(--hard)"></i>Hard</span></div>
+<div class="legendgroup" aria-label="Target answer"><span class="legenditem"><i class="linekey"></i>Correct</span><span class="legenditem"><i class="linekey dashed"></i>Error</span></div></div>
+<svg id="plot" role="img" aria-labelledby="svgTitle svgDesc"><title id="svgTitle">Accuracy on other questions by confidence on the target question</title><desc id="svgDesc">Six curves show three difficulty levels and two target outcomes. Use the confidence bin selector below to read exact values.</desc><g id="drawing"></g></svg>
+</section>
+<section class="card comparison" aria-labelledby="comparisonTitle">
+<h2 id="comparisonTitle">Low versus high confidence by item difficulty</h2>
+<p class="paneldesc">Mean accuracy (%) on the other 14 questions, split by the outcome of the observed answer.</p>
+<div class="minilegend"><span class="legenditem"><i class="dot" style="--c:#2a78d6"></i>Low (0–40%)</span><span class="legenditem"><i class="dot" style="--c:#eb6834"></i>High (60–100%)</span></div>
+<div class="compfacets">
+<div><h3>Observed answer incorrect</h3><svg id="groupWrong" role="img" aria-labelledby="groupWrongT"><title id="groupWrongT">Other-question accuracy after an incorrect answer, by item difficulty and confidence</title><g id="groupWrongDrawing"></g></svg></div>
+<div><h3>Observed answer correct</h3><svg id="groupRight" role="img" aria-labelledby="groupRightT"><title id="groupRightT">Other-question accuracy after a correct answer, by item difficulty and confidence</title><g id="groupRightDrawing"></g></svg></div></div>
+<details class="compnumbers"><summary>Read values</summary><div><table aria-label="Low and high confidence comparison"><thead><tr><th>Answer</th><th>Difficulty</th><th>Confidence</th><th>Accuracy</th><th>Responses</th></tr></thead><tbody id="comparisonValues"></tbody></table></div></details>
+</section>
+<div class="diaggrid">
+<section class="card diagnostic"><h2>Confidence discrimination</h2><p class="paneldesc">Each person gets questions matched to their competence (β = θ), giving everyone 50% expected accuracy.</p>
+<div class="minilegend"><span class="legenditem"><i class="linekey"></i>Correct</span><span class="legenditem"><i class="linekey dashed"></i>Error</span></div>
+<svg id="discrimination" role="img" aria-labelledby="discT discD"><title id="discT">Mean confidence after correct and incorrect answers by competence</title><desc id="discD">The vertical gap measures how well confidence separates correct answers from errors at matched difficulty.</desc><g id="discDrawing"></g></svg>
+<p class="chartfoot">A larger vertical gap means people distinguish their correct answers from their errors more sharply.</p>
+</section>
+<section class="card diagnostic"><h2>Confidence calibration</h2><p class="paneldesc">On the original 15 questions, how often are answers correct at each reported level of confidence?</p>
+<div class="minilegend"><span class="legenditem"><i class="linekey"></i>Simulated</span><span class="legenditem"><i class="diagkey"></i>Perfect</span></div>
+<svg id="calibration" role="img" aria-labelledby="calT calD"><title id="calT">Observed accuracy against mean reported confidence</title><desc id="calD">Dots are ten confidence bins. Dot area indicates response count. Points below the diagonal show overconfidence.</desc><g id="calDrawing"></g></svg>
+<p class="chartfoot"><span id="calBias"></span> Points below the diagonal show overconfidence. Larger dots contain more responses.</p>
+</section></div>
+<details class="card readout" id="readout"><summary>Read the inference curves</summary><div class="tablehead"><span>Accuracy and response counts</span><label>Target confidence <select id="bin" aria-label="Target confidence bin"></select></label></div>
+<table aria-label="Mean accuracy and number of target observations"><thead><tr><th scope="col">Target answer</th><th scope="col"><i class="dot" style="--c:var(--easy)"></i>Easy</th><th scope="col"><i class="dot" style="--c:var(--medium)"></i>Medium</th><th scope="col"><i class="dot" style="--c:var(--hard)"></i>Hard</th></tr></thead><tbody id="values"></tbody></table>
+<p class="note">Each question serves as the target once. Counts refer to target responses in the selected bin.</p></details>
+</div>
+<button id="settingsToggle" type="button" aria-controls="settings" aria-expanded="false">Model parameters</button><aside id="settings" class="card rail" aria-label="Model settings"><div class="railhead"><h2>Model parameters</h2><button id="reset" class="reset" type="button">Reset defaults</button></div><div id="controls"></div>
+<details class="details"><summary>Question difficulties</summary><p>The 15 difficulties are evenly spaced. The lowest five are easy, the middle five medium, and the highest five hard. Participants know each item's difficulty.</p><div class="bank"><label>Easiest item β<input class="banknum" id="easiest" type="number" step="any"></label><label>Hardest item β<input class="banknum" id="hardest" type="number" step="any"></label></div><p class="bankmsg" id="bankmsg" aria-live="polite"></p></details>
+<details class="details"><summary>How the simulation works</summary>
+<dl><dt>Answers</dt><dd>Competence θ follows a standard normal distribution. A response is correct when θ − β + u &gt; 0, where trial noise u has SD ε.</dd>
+<dt>Cue reliability</dt><dd>Q = λθ + √(1 − λ²) z<sub>Q</sub>. True reliability is ρ = logistic(Q). Perceived reliability is ρ̂ = logistic(Q + b<sub>ρ</sub> + σ<sub>ρ</sub> z<sub>ρ</sub>). The internal cue v has SD ε and correlation ρ with u.</dd>
+<dt>Self-assessment</dt><dd>θ̂ = θ + b<sub>θ</sub> + σ<sub>θ</sub> r<sup>θ</sup> z<sub>θ</sub>. At r = 1, estimation noise has constant SD. At r &lt; 1, less competent participants have noisier estimates. The three z terms are independent standard normal draws for each participant.</dd>
+<dt>Confidence</dt><dd>c = Φ[(θ̂ − β + ρ̂v) / (ε√(1 − ρ̂²))]. Each point averages accuracy on the other 14 questions over targets with the indicated difficulty, outcome, and confidence. Bins include their lower endpoint. The last bin includes 100%.</dd>
+<dt>Low versus high confidence</dt><dd>Low includes 0–40% and high includes 60–100%. The middle is omitted from this comparison. Item groups use the same five questions per difficulty level as the inference curves. A dash indicates an empty cell.</dd><dt>Simulation design</dt><dd>The same 20,000 participants and trial shocks are used at every setting. Default values are stored in the file. Changing a parameter reruns all four plots locally. The matched-difficulty plot reuses the 15 shocks for each person with β set to their own θ. Competence bins are 0.5 SD wide and centred at −2 through +2; more extreme participants contribute to the other three plots. The calibration plot pools the original trials into ten fixed 10-point confidence bins and places each point at its actual mean confidence. Bias and noise in competence are in competence units. Bias and noise in cue reliability are on the logit scale.</dd></dl></details>
+</aside></div></main>
+<script id="data" type="application/json">{"rng":[867997715,-1714307528,-1848235303,-746171194,-1985613681,-1750604412,-576815435,51357682,-419248437,-400785520,-790858159,-388113442,-1716431161,1798412380,-204493395,1993137290,1707711619,1541929960,1551335625,-1643817482,630805503,957036084,1978600357,-1616333790,526383419,-121793728,1669933633,-700636402,-859125705,314842892,464287901,1675202234,-1875854093,-1382898280,376394425,-250502362,-1819372689,-99110172,737399957,1755434066,-851261525,-1974955280,-24913359,1541092926,-427190873,778916284,208469901,2077215978,2142828899,-1523795128,1167892649,1396587606,238857951,710433684,-1057236603,759033986,1347564059,-1334280544,-309623263,-726985362,310689559,1360539756,1530937981,-1739417830,-1024896557,1070677240,-140612967,-1075961466,236627535,1276653636,1511398005,1568678066,-2114635637,-1110944176,2082418193,677363870,-233618297,409975580,-116047507,-876286646,436782659,291187368,-1311526775,-687582538,-1184925249,-1000197900,1880201061,975920354,626187003,-210560512,-444739071,-76793906,206317047,-589368884,580582493,-1857433734,-417442125,-194673576,1633383033,226742246,1409427759,-1962844764,-1082306475,79865106,1464998251,829671856,1151758833,-553420034,1040606055,1636881532,1346401101,-54248022,-1645149405,-1169470968,1259647081,-588277482,-1346784097,-629098924,950551877,797505858,-23464997,-1501207200,-2074604063,-2129098194,702086359,-2073009364,640984637,-354994214,872926099,-618169416,-73504167,-207966650,-1677911025,-534037756,-274631115,-1920902798,999385675,-2145194736,1326556625,-597793442,-1474629049,-299328036,1684444461,820362762,-1867927549,634722664,928489545,1687687030,1443061631,1812720564,204989221,-2106669662,-664830789,-1702403904,-15582783,1749552270,920863671,-1037794164,-695910371,-854405062,-52580237,1877943064,-362851783,-675627866,-121405713,-1595029404,-1174762475,852770258,-1192547541,816693360,-1906783823,1225293758,1778970919,1318000444,1140827917,373386858,-1821717277,1171298504,412385321,-1181370922,-319522209,-1537486572,406352133,-1275805182,1255896475,-1940845536,-2036050527,2140323566,1529019031,-1135389204,1610926589,-334194534,-1328020141,-1701545352,-845796839,1803287302,1494045135,1319175620,704680437,1003704882,-174629877,-1242807344,-244064879,429509150,428367879,-1088667492,-1182553875,-420524342,1668045251,2014693416,214126601,1937804342,-1857747649,-624400780,-970854683,1362292322,-1975132549,616195968,1208377729,1636868430,441459063,1163188044,-1423227939,-2014015238,-617690573,-1360035368,-1053101575,-1401525914,-2020436817,-1768099036,-2027190315,-74017134,-1278346005,1857451824,1666900337,246039678,-1471070489,673716732,1265277645,1762090794,-639215965,-2038651000,-1378086935,1978700438,1001193503,-1834374188,-1150526267,-213824830,1725347675,-124030240,1815108961,1960424366,1411561559,-612300628,1550888381,1825225050,588906259,1826109752,1564846553,-465434682,722159503,1379504260,1425239477,-784987406,1371999691,-1511761264,-888810159,-1261310242,1679527367,504013660,1009548461,-291397750,-334445693,-1495451928,299286473,-260192010,-1058772225,2069340468,-644891995,1060624162,1288044603,-1999884736,404375873,-335153650,1146273591,-1456477684,-733149283,-223407686,1272030195,2531480,-1246867015,-1468606938,-969971089,-2033263132,1389380501,667529042,-910520661,-1840386576,191674673,1688783166,-157332313,-518267716,-1975431539,1440092138,-1423728541,2064610888,-894738519,1589653334,-777828897,1881818772,1040451717,-433155198,1145813275,1109694880,1824269601,-978491282,-2103953897,-2068219028,792220029,-38168038,881703123,11712504,1517087129,-626207610,-1212744369,1706351428,2084178293,1986626482,-1310687349,1456157008,59215121,1120326558,1704229767,1572062748,-266268563,146583626,1146547523,283862440,-430837879,-2008037962,-90074945,2021235700,1111574117,-1522696222,-241180165,2105324800,-2029129471,-865596722,44768503,-260719412,1168804701,-33402246,-662291021,1918140248,1467576697,-1468267802,978976815,1279494308,145276757,1076725778,1014030443,36971696,-1907470095,1069813246,313727591,740974460,-465321395,-43155286,14854691,-498531064,-289247383,-2134602730,-1533588577,-945970860,2076144709,1165794370,-1795523877,2142011488,-2146980639,-1764893394,339964887,448572972,-1407470275,-274646310,1324561043,-991693128,885778777,-1954782906,1691382543,-1009588732,1804887349,338541682,933474635,-1889482736,-2101803823,406354014,-1145886393,-1864914724,-1725864915,-1241480950,1174329091,-721398680,-369828023,-1481211274,339506815,-1125230924,-1141468635,-1677465438,177439675,2039217088,1822513345,-2022252658,1662597815,-572108916,-1291596003,1521374010,-888367245,-734454248,-161722055,1229320102,701650415,-2118454428,1416952597,-1920851758,229700139,-450290832,-1279285071,1421611710,2051844135,2081661500,-47057395,1083027818,-1797032989,988369864,1507933993,-1463965482,1783173471,-473711596,274636805,-1981061886,-895288165,-2014107872,1574106273,-855961106,-152800873,-1068850964,1725618429,1396808602,-1677038509,-399772296,472033561,-210719226,1477945551,1733537988,-1362984715,1396880690,-992959733,-698016048,-262521711,1239866654,-1002989817,-1976153188,-1158842387,925700554,-1966571325,-774110424,1014992649,2071068470,-1552606145,-210382476,-1032872475,-62189214,-379525765,-1279655296,1620344961,1643279438,861739127,-197025204,-1877421347,2037584890,757379379,-1265337128,-1575554823,-409691034,-1705481297,-2114642396,-1577781547,411531666,-12925973,569168432,58769521,407951230,1798043111,60269820,952887757,-1074355670,-521798237,-1011850616,197644009,1667990934,-1736927457,-816015660,1470204869,-331682366,386219611,-239563296,2111700065,217384622,-667209897,1478710188,-1288323907,-111494054,93546003,1498068024,3221721,-817251642,2001510031,183974788,-1853596491,-1670877710,-81308469,1922577808,-1272236975,-1399717410,-1662925625,-594563492,-1723511891,-1929223542,1819536003,-1505857048,-1112408375,-264094730,-32800257,-2033185740,-1855166043,1590884898,-1614280901,583452992,-1163433919,1620756750,20362807,1984410892,279549597,-1961847622,-930182413,1646697368,711545017,-1607988954,1370243439,1739720932,485012117,-1442999726,-1831971413,1597982960,-984508367,-1086170050,-485424217,-1250531396,-1160667763,-597142806,514475875,2069770568,-1003086167,-41016746,1692785887,1428697492,1833449349,1697330818,1809924123,331134112,401130529,-1149518994,638037271,-2063153556,-1528012675,1923915034,894312403,-956288264,-1867028327,-1681422458,1747932239,696092228,530184309,408872626,1013433995,1790577744,-169087983,-721820002,594653831,-626798308,938008429,2017489738,79762499,-1326997336,223096457,-1293469514,968861631,-1581447436,615314789,475767522,-7804677,2104643584,-1835397119,1211096526,442897399,1723369420,678828637,-2142841478,654976179,-340821416,521367673,1337996774,-712124625,229749668,-1324339627,-895194350,170633067,65044400,15871985,1045471486,-1615081113,1148185212,1728254285,-1230847062],"baseline":{"count":[3500,3063,3262,3478,4769,1330,2481,4433,8341,65343,17812,8360,6390,5325,5184,3409,4508,6041,8639,34332,47622,10174,6040,4173,3200,4238,3681,3927,4551,12394],"other":[9442,10021,13016,16236,28778,5169,10749,22528,49346,591027,77435,47800,41928,38984,43782,20499,31678,46701,73064,359440,288566,83874,55222,40874,33674,36099,35022,39915,49020,147183],"calN":[56891,21020,16770,15497,14987,15106,16218,18289,23961,101261],"calConf":[1685.7871326817813,3097.5028851491033,4173.999806414406,5414.262951596131,6745.147911063736,8311.820152202958,10556.795935395889,13744.767124796374,20441.20299835517,99173.81561608458],"calRight":[4476,4501,4931,5739,6702,7699,9498,12033,17860,94209],"discN":[4158,9760,18454,26048,29440,26011,18103,9989,4195,4242,9830,18386,26197,29345,26174,18122,10021,4310],"discConf":[2095.0817678863764,4687.183109278194,8928.181227465735,12232.988997376562,13279.194594522312,11293.80813579509,7504.596397729538,3986.5538494642833,1666.0585846000674,2433.961857623376,5561.137145158783,11021.589282615918,15896.915746018496,18063.40904308514,16525.756989366888,11758.194873599294,6664.595316086206,3002.1935115690803],"grouped":[{"n":6563,"people":3422,"mean":0.21182603774406303},{"n":8247,"people":5856,"mean":0.38987337386755355},{"n":26172,"people":10220,"mean":0.3417911180978581},{"n":10509,"people":6933,"mean":0.5625518263257344},{"n":57796,"people":16683,"mean":0.46028889789703686},{"n":7373,"people":4683,"mean":0.7222103815078181},{"n":3811,"people":2528,"mean":0.29834689057990027},{"n":73684,"people":18369,"mean":0.6207715185308693},{"n":7917,"people":5412,"mean":0.47075010375502985},{"n":42971,"people":14040,"mean":0.7189300425203708},{"n":7919,"people":5781,"mean":0.6415041581729295},{"n":16945,"people":7469,"mean":0.8270581292416642}],"n":20000}}</script>
+<script>
+/* The worker and the offline main-thread fallback both run this engine.
+   R's 624-word MT state comes from set.seed(20261127); uniforms are paired
+   in the same order as R's default inversion normal generator. */
+function simulationEngine(initialState, emit) {
+  const N = 20000, J = 15, mt = Uint32Array.from(initialState);
+  let mi = 624;
+  function uniform() {
+    if (mi === 624) {
+      for (let k = 0; k < 624; k++) {
+        const y = (mt[k] & 0x80000000) | (mt[(k + 1) % 624] & 0x7fffffff);
+        mt[k] = mt[(k + 397) % 624] ^ (y >>> 1) ^ ((y & 1) ? 0x9908b0df : 0);
+      }
+      mi = 0;
+    }
+    let y = mt[mi++];
+    y ^= y >>> 11; y ^= (y << 7) & 0x9d2c5680; y ^= (y << 15) & 0xefc60000; y ^= y >>> 18;
+    return ((y >>> 0) || 0.5) / 4294967296;
+  }
+  // Acklam's rational approximation of the inverse normal CDF.
+  function normal() {
+    const p = (Math.floor(134217728 * uniform()) + uniform()) / 134217728;
+    if (p < 0.02425 || p > 0.97575) {
+      const t = Math.sqrt(-2 * Math.log(p < 0.5 ? p : 1 - p));
+      const a = (((((-0.007784894002430293*t-0.3223964580411365)*t-2.400758277161838)*t-2.549732539343734)*t+4.374664141464968)*t+2.938163982698783);
+      const b = ((((0.007784695709041462*t+0.3224671290700398)*t+2.445134137142996)*t+3.754408661907416)*t+1);
+      return (p < 0.5 ? a : -a) / b;
+    }
+    const t = p - 0.5, v = t*t;
+    const a = (((((-39.69683028665376*v+220.9460984245205)*v-275.9285104469687)*v+138.3577518672690)*v-30.66479806614716)*v+2.506628277459239)*t;
+    const b = (((((-54.47609879822406*v+161.5858368580409)*v-155.6989798598866)*v+66.80131188771972)*v-13.28068155288572)*v+1);
+    return a / b;
+  }
+  const theta = new Float64Array(N), zQuality = new Float64Array(N),
+        zSelf = new Float64Array(N), zReliability = new Float64Array(N),
+        luck = new Float64Array(N*J), cueNoise = new Float64Array(N*J);
+  const fields = [theta, zQuality, zSelf, zReliability, luck, cueNoise];
+  let field = 0, offset = 0, requested = null, active = null, scheduled = false;
+  function schedule() {
+    if (!scheduled) { scheduled = true; setTimeout(tick, 0); }
+  }
+  function tick() {
+    scheduled = false;
+    const deadline = performance.now() + 10;
+    while (field < fields.length) {
+      const arr = fields[field], end = Math.min(offset + 8192, arr.length);
+      for (; offset < end; offset++) arr[offset] = normal();
+      if (offset === arr.length) { field++; offset = 0; }
+      if (performance.now() >= deadline) { schedule(); return; }
+    }
+    if (!requested) return;
+    if (!active || active.id !== requested.id) {
+      active = { ...requested, pos:0, count:Array(30).fill(0), other:Array(30).fill(0),
+                 calN:Array(10).fill(0), calConf:Array(10).fill(0), calRight:Array(10).fill(0),
+                 discN:Array(18).fill(0), discConf:Array(18).fill(0), grouped:Array.from({length:12},()=>({people:0,n:0,other:0})) };
+    }
+    while (active.pos < N) {
+      runChunk(active, Math.min(N, active.pos+1536));
+      if (performance.now() >= deadline) { schedule(); return; }
+    }
+    const result=snapshot(active);
+    requested = active = null;
+    emit(result);
+  }
+  function snapshot(job) {
+    const result={id:job.id,n:job.pos,grouped:job.grouped.map(({people,n,other})=>({
+      people,n,mean:n?other/(14*n):null
+    }))};
+    for (const key of ["count","other","calN","calConf","calRight","discN","discConf"]) {
+      result[key]=job[key].slice();
+    }
+    return result;
+  }
+  // Standard normal CDF; exact normal quantiles below set the confidence-bin boundaries.
+  function phi(z) {
+    const a=Math.abs(z), t=1/(1+0.2316419*a);
+    const tail=0.3989422804014327*Math.exp(-0.5*a*a)*t*
+      (0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));
+    return z>=0 ? 1-tail : tail;
+  }
+  const decileMid=[-1.2815515655446004,-0.5244005127080409,0,0.5244005127080409,1.2815515655446004];
+  // Phi(z) crosses 20, 40, 60 and 80% at these thresholds.
+  const cuts = [-0.8416212335729143,-0.2533471031357997,0.2533471031357997,0.8416212335729143];
+  const cells = new Uint8Array(J), personCells=new Uint8Array(12);
+  function runChunk(job,end) {
+    const p=job.params, independentWeight=Math.sqrt(1-p.lambda*p.lambda);
+    const step=(p.hardest-p.easiest)/(J-1);
+    for(let i=job.pos;i<end;i++){
+      const ability=theta[i], q=p.lambda*ability+independentWeight*zQuality[i];
+      const rho=1/(1+Math.exp(-q)), rh=1/(1+Math.exp(-q-p.bRho-p.sRho*zReliability[i]));
+      const cueWeight=Math.sqrt(1-rho*rho), denom=Math.sqrt(1-rh*rh);
+      const self=ability+p.bTheta+p.sTheta*Math.pow(p.r,ability)*zSelf[i];
+      const group=Math.floor(2*ability+0.5)+4;
+      const matchedMargin=(self-ability)/p.eps;
+      let total=0;personCells.fill(0);
+      for(let j=0;j<J;j++){
+        const beta=p.easiest+step*j, index=j*N+i;
+        const u=luck[index], right=+(ability-beta+p.eps*u>0);
+        const v=rho*u+cueWeight*cueNoise[index];
+        const z=((self-beta)/p.eps+rh*v)/denom;
+        const bin=+(z>=cuts[0]) + +(z>=cuts[1]) + +(z>=cuts[2]) + +(z>=cuts[3]);
+        const cal=2*bin+Number(z>=decileMid[bin]);
+        job.calN[cal]++;
+        job.calConf[cal]+=phi(z);
+        job.calRight[cal]+=right;
+        // A matched item has beta=theta_i, so success is just u>0. Reuse its trial shocks.
+        if (group>=0 && group<9) {
+          const dc=group+9*Number(u>0);
+          job.discN[dc]++;
+          job.discConf[dc]+=phi((matchedMargin+rh*v)/denom);
+        }
+        const difficulty=Math.floor(j/5);
+        // Inclusive boundaries: low = [0,.4], high = [.6,1].
+        if(z<=cuts[1]||z>=cuts[2])personCells[6*right+2*difficulty+Number(z>=cuts[2])]++;
+        cells[j]=10*difficulty+5*right+bin;
+        total+=right;
+      }
+      for(let k=0;k<12;k++){
+        const m=personCells[k];
+        if(m){
+          const group=job.grouped[k];
+          group.people++;group.n+=m;
+          group.other+=m*(total-(k>=6?1:0));
+        }
+      }
+      for(let j=0;j<J;j++){
+        const cell=cells[j];
+        job.count[cell]++;
+        job.other[cell]+=total-(cell%10>=5 ? 1 : 0);
+      }
+    }
+    job.pos=end;
+  }
+  schedule();
+  return function request(job) { requested=job; schedule(); };
+}
+
+const data = JSON.parse(document.getElementById("data").textContent);
+const specs = [
+  ["Cue reliability", [
+    ["lambda","λ","Competence–cue quality correlation",0,1,.01,.5,"Correlation between competence and latent cue quality Q."],
+    ["bRho","b<sub>ρ</sub>","Bias in perceived reliability",-3,3,.05,.1,"Positive values increase perceived reliability on the logit scale."],
+    ["sRho","σ<sub>ρ</sub>","Noise in perceived reliability",0,3,.05,.6,"SD of individual errors in perceived cue reliability on the logit scale."]
+  ]],
+  ["Self-assessment", [
+    ["bTheta","b<sub>θ</sub>","Bias in perceived competence",-2,2,.05,.1,"Mean perceived competence minus actual competence."],
+    ["sTheta","σ<sub>θ</sub>","Self-estimation noise",0,3,.05,.6,"SD of self-estimation errors for a person of average competence."],
+    ["r","r","Noise scaling by competence",.1,2,.01,1,"The noise SD is multiplied by r to the power θ. Below 1, lower performers have noisier estimates."]
+  ]],
+  ["Performance", [
+    ["eps","ε","Trial noise",.1,3,.05,1,"SD of the trial shock and of the internal cue, in competence units."]
+  ]]
+];
+const controls=document.getElementById("controls");
+const defaults={easiest:-1.75,hardest:1.25}, inputs=new Map();
+let params, result=data.baseline, generation=0, timer, selectedBin=4;
+const bins=["0–20","20–40","40–60","60–80","80–100"], levels=["Easy","Medium","Hard"],
+      colors=["#3A9AB2","#DCCB4E","#F11B00"];
+const find=id=>document.getElementById(id);
+for(const [group,items] of specs){
+  const section=document.createElement("section"); section.className="paramgroup";
+  const heading=document.createElement("h3"); heading.textContent=group; section.append(heading);
+  for(const [key,symbol,label,min,max,step,value,help] of items){
+    defaults[key]=value;
+    const div=document.createElement("div"); div.className="param";
+    div.innerHTML='<div class="paramrow"><label for="'+key+'"><span class="sym">'+symbol+
+      '</span>'+label+'</label><input class="num" type="number" step="any" aria-label="'+label+
+      ', numeric value"></div><input class="slider" type="range" id="'+key+'">';
+    const num=div.querySelector(".num"),range=div.querySelector(".slider");
+    div.title=help; num.min=range.min=min;num.max=range.max=max;range.step=step;
+    inputs.set(key,{num,range,min,max});
+    range.addEventListener("input",()=>updateParameter(key,range.valueAsNumber));
+    num.addEventListener("change",()=>{
+      let v=num.valueAsNumber;
+      if(!Number.isFinite(v)||v<min||v>max){num.value=params[key];return;}
+      updateParameter(key,v);
+    });
+    section.append(div);
+  }
+  controls.append(section);
+}
+params={...defaults};
+function paintControl(key){
+  const {num,range,min,max}=inputs.get(key);
+  range.value=params[key]; num.value=params[key];
+  range.style.setProperty("--progress",(100*(params[key]-min)/(max-min))+"%");
+}
+function updateParameter(key,val){
+  if(params[key]===val) return;
+  params[key]=val;paintControl(key);recalculate();
+}
+function resetInputs(){
+  for(const key of inputs.keys()) paintControl(key);
+  find("easiest").value=params.easiest;find("hardest").value=params.hardest;
+  find("bankmsg").textContent="";
+}
+function changeBank(){
+  const lo=find("easiest").valueAsNumber,hi=find("hardest").valueAsNumber;
+  if(!Number.isFinite(lo)||!Number.isFinite(hi)||hi<=lo||Math.max(Math.abs(lo),Math.abs(hi))>20){
+    find("bankmsg").textContent="Use two values between −20 and 20, with the easiest below the hardest.";return;
+  }
+  find("bankmsg").textContent="";
+  if(lo===params.easiest && hi===params.hardest)return;
+  params.easiest=lo;params.hardest=hi;recalculate();
+}
+find("easiest").onchange=changeBank;find("hardest").onchange=changeBank;
+find("reset").onclick=()=>{params={...defaults};resetInputs();recalculate();};
+resetInputs();
+const binSelect=find("bin");
+bins.forEach((s,i)=>binSelect.add(new Option(s+"%",i)));
+function chooseBin(i){
+  if(i===selectedBin)return;
+  selectedBin=i;binSelect.value=i;render();
+}
+binSelect.value=selectedBin;binSelect.onchange=()=>chooseBin(+binSelect.value);
+let dispatch=null,failedWorker=false;
+const fmt=new Intl.NumberFormat("en-US");
+function status(s,busy){find("status").textContent=s;find("status").classList.toggle("pending",busy);}
+function receive(next){
+  if(next.id!==generation)return;
+  result=next;render();
+  status(fmt.format(next.n)+" participants",false);
+}
+function fallback(){
+  if(failedWorker)return;
+  failedWorker=true;
+  const request=simulationEngine(data.rng,receive);
+  dispatch=job=>request(job);
+  if(!atDefaults())dispatch({id:generation,params:{...params}});
+}
+try{
+  const code="const run=("+simulationEngine.toString()+")("+JSON.stringify(data.rng)+", msg=>postMessage(msg)); onmessage=e=>run(e.data);";
+  const url=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));
+  const worker=new Worker(url); URL.revokeObjectURL(url);
+  worker.onmessage=e=>receive(e.data);
+  worker.onerror=e=>{e.preventDefault();worker.terminate();fallback();};
+  dispatch=job=>worker.postMessage(job);
+}catch(e){fallback();}
+function atDefaults(){return Object.keys(defaults).every(k=>params[k]===defaults[k]);}
+function recalculate(){
+  generation++;clearTimeout(timer);
+  if(atDefaults()){
+    result=data.baseline;status("20,000 participants",false);render();return;
+  }
+  status("Updating curves…",true);
+  timer=setTimeout(()=>dispatch({id:generation,params:{...params}}),22);
+}
+const svg=find("plot"),drawing=find("drawing");
+let geometry=null;
+function svgNode(tag,attrs,content){
+  const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const [key,val] of Object.entries(attrs))el.setAttribute(key,val);
+  if(content!==undefined)el.textContent=content;
+  return el;
+}
+function cell(g,ok,b){
+  const k=10*g+5*ok+b,n=result.count[k];
+  return {n,value:n?100*result.other[k]/(14*n):NaN};
+}
+function drawPlot(){
+  const box=svg.getBoundingClientRect(),width=Math.max(280,box.width),height=Math.max(150,box.height);
+  svg.setAttribute("viewBox","0 0 "+width+" "+height);
+  const x0=width<420?45:55,x1=width-(width<420?25:32),top=12,bottom=height-45;
+  const x=i=>x0+i*(x1-x0)/4, y=v=>bottom-(bottom-top)*v/100;
+  const f=document.createDocumentFragment(),append=(tag,attrs,txt)=>f.append(svgNode(tag,attrs,txt));
+  const band=Math.min(32,(x1-x0)/16);
+  append("rect",{x:x(selectedBin)-band,y:top,width:2*band,height:bottom-top,fill:"#f1f5f2",rx:4});
+  for(let v=0;v<=100;v+=20){
+    append("line",{x1:x0-6,y1:y(v),x2:x1+6,y2:y(v),class:v===0?"axisbase":"bgline"});
+    append("text",{x:x0-12,y:y(v)+4,"text-anchor":"end"},v);
+  }
+  bins.forEach((b,i)=>append("text",{x:x(i),y:bottom+18,"text-anchor":"middle"},b));
+  append("text",{x:(x0+x1)/2,y:height-4,"text-anchor":"middle",class:"axis"},"Confidence on the target question (%)");
+  const cy=(top+bottom)/2;
+  append("text",{x:12,y:cy,transform:"rotate(-90 12 "+cy+")","text-anchor":"middle",class:"axis"},"Accuracy (%)");
+  for(let g=0;g<3;g++)for(const ok of [1,0]){
+    let path="",start=true;const dots=[];
+    for(let i=0;i<5;i++){
+      const d=cell(g,ok,i); if(!d.n){start=true;continue;}
+      path+=(start?"M":"L")+x(i)+" "+y(d.value)+" ";start=false;
+      const dot=svgNode("circle",{cx:x(i),cy:y(d.value),r:3.15,fill:colors[g]});
+      dot.append(svgNode("title",{},levels[g]+" · "+(ok?"Correct":"Error")+" · "+bins[i]+"% confidence: "+d.value.toFixed(1)+"% accuracy ("+fmt.format(d.n)+" targets)"));
+      dots.push(dot);
+    }
+    append("path",{d:path,stroke:colors[g],class:"series","stroke-dasharray":ok?"none":"7 4"});
+    f.append(...dots);
+  }
+  drawing.replaceChildren(f);geometry={x0,x1,top,bottom};
+}
+function readValues(){
+  let html="";
+  for(const ok of [1,0]){
+    html+='<tr><th scope="row"><i class="linekey '+(ok?"":"dashed")+'"></i>'+(ok?"Correct":"Error")+'</th>';
+    for(let g=0;g<3;g++){
+      const d=cell(g,ok,selectedBin);
+      html+='<td><span class="pct">'+(d.n?d.value.toFixed(1)+"%":"—")+'</span><span class="tn">n = '+fmt.format(d.n)+'</span></td>';
+    }
+    html+="</tr>";
+  }
+  find("values").innerHTML=html;
+}
+function diagnosticFrame(id,drawingId,xmin,xmax,ticks,xTitle,yTitle){
+  const element=find(id),group=find(drawingId),box=element.getBoundingClientRect();
+  const w=Math.max(175,box.width),h=Math.max(130,box.height);
+  element.setAttribute("viewBox","0 0 "+w+" "+h);
+  const x0=w<270?40:48,x1=w-18,y0=h-40,y1=9;
+  const x=v=>x0+(v-xmin)/(xmax-xmin)*(x1-x0),y=v=>y0-v*(y0-y1)/100;
+  const layer=document.createDocumentFragment(),add=(tag,attrs,txt)=>layer.append(svgNode(tag,attrs,txt));
+  for (const t of [0,25,50,75,100]){
+    add("line",{x1:x0,y1:y(t),x2:x1,y2:y(t),class:t===0?"axisbase":"bgline"});
+    add("text",{x:x0-6,y:y(t)+3.5,"text-anchor":"end",style:"font-size:10px"},t);
+  }
+  for(const t of ticks)add("text",{x:x(t),y:y0+14,"text-anchor":"middle",style:"font-size:10px"},t);
+  add("text",{x:(x0+x1)/2,y:h-4,"text-anchor":"middle",class:"axis",style:"font-size:11px"},xTitle);
+  const cy=(y0+y1)/2;
+  add("text",{x:10,y:cy,transform:"rotate(-90 10 "+cy+")","text-anchor":"middle",class:"axis",style:"font-size:11px"},yTitle);
+  return {x,y,layer,add,finish:()=>group.replaceChildren(layer)};
+}
+function diagnosticSeries(frame,points,dash){
+  let drawing="",start=true;const dots=[];
+  for(const pt of points){
+    if(!pt){start=true;continue;}
+    const cx=frame.x(pt.x),cy=frame.y(pt.y);
+    drawing+=(start?"M":"L")+cx+" "+cy+" ";start=false;
+    const dot=svgNode("circle",{cx,cy,r:pt.radius||2.9,fill:"#264856"});
+    dot.append(svgNode("title",{},pt.tip));dots.push(dot);
+  }
+  frame.add("path",{d:drawing,stroke:"#264856",fill:"none","stroke-width":2.1,"stroke-dasharray":dash,"stroke-linecap":"round","stroke-linejoin":"round"});
+  frame.layer.append(...dots);
+}
+function drawDiagnostics(){
+  const f=diagnosticFrame("discrimination","discDrawing",-2,2,[-2,-1,0,1,2],"True competence θ (SD)","Mean confidence (%)");
+  for(const correct of [1,0]){
+    const points=Array.from({length:9},(_,i)=>{
+      const k=i+9*correct,n=result.discN[k];
+      if(!n)return null;
+      const theta=(i-4)/2,avg=100*result.discConf[k]/n;
+      return {x:theta,y:avg,tip:"θ ≈ "+theta+" · "+(correct?"Correct":"Error")+": "+avg.toFixed(1)+"% mean confidence · "+fmt.format(n)+" responses"};
+    });
+    diagnosticSeries(f,points,correct?"none":"6 4");
+  }
+  f.finish();
+  const g=diagnosticFrame("calibration","calDrawing",0,100,[0,25,50,75,100],"Mean reported confidence (%)","Accuracy (%)");
+  g.add("line",{x1:g.x(0),y1:g.y(0),x2:g.x(100),y2:g.y(100),stroke:"#82908d","stroke-dasharray":"4 4","stroke-width":1.5});
+  const maxN=Math.max(...result.calN);
+  const calibration=result.calN.map((n,k)=>{
+    if(!n)return null;
+    const x=100*result.calConf[k]/n,y=100*result.calRight[k]/n;
+    return {x,y,radius:5*Math.sqrt(n/maxN),tip:(10*k)+"–"+(10*k+10)+"% confidence bin: "+x.toFixed(1)+"% mean confidence, "+y.toFixed(1)+"% correct · "+fmt.format(n)+" responses"};
+  });
+  diagnosticSeries(g,calibration,"none");g.finish();
+  const sum=a=>a.reduce((s,v)=>s+v,0);
+  const bias=100*(sum(result.calConf)-sum(result.calRight))/sum(result.calN);
+  find("calBias").textContent="Mean confidence "+(bias>=0?"exceeds":"falls below")+" accuracy by "+Math.abs(bias).toFixed(1)+" pp.";
+}
+
+function drawConfidenceGroups(){
+  const rows=result.grouped;
+  if(!rows)return;
+  const colors=["#2a78d6","#eb6834"],names=["Low","High"];
+  const table=[];
+  for(const correct of [0,1]){
+    const id=correct?"groupRight":"groupWrong",element=find(id),group=find(id+"Drawing");
+    const box=element.getBoundingClientRect(),width=Math.max(box.width,160),height=Math.max(box.height,170);
+    element.setAttribute("viewBox","0 0 "+width+" "+height);
+    const mobile=width<300,x0=mobile?35:45,x1=width-12,top=18,bottom=height-25;
+    const stride=(x1-x0)/3,offset=Math.max(8,Math.min(18,stride*.18));
+    const x=i=>x0+(i+.5)*stride,y=v=>bottom-v*(bottom-top);
+    const f=document.createDocumentFragment(),add=(tag,attrs,txt)=>f.append(svgNode(tag,attrs,txt));
+    for(let j=0;j<=5;j++){
+      const v=j/5;
+      add("line",{x1:x0,y1:y(v),x2:x1,y2:y(v),class:j?"bgline":"axisbase"});
+      add("text",{x:x0-6,y:y(v)+3.5,"text-anchor":"end",style:"font-size:10px"},j*20);
+    }
+    for(let i=0;i<3;i++){
+      const difficulty=2-i;
+      add("text",{x:x(i),y:bottom+17,"text-anchor":"middle",style:"font-size:11px"},levels[difficulty]);
+      for(let c=0;c<2;c++){
+        const p=rows[6*correct+2*difficulty+c],xx=x(i)+(c?offset:-offset);
+        const pct=v=>(100*v).toFixed(1)+"%";
+        table.push("<tr><td>"+(correct?"Correct":"Incorrect")+"</td><td>"+levels[difficulty]+"</td><td>"+names[c]+"</td><td>"+(p.mean===null?"—":pct(p.mean))+"</td><td>"+fmt.format(p.n)+"</td></tr>");
+        if(p.mean===null)continue;
+        const col=colors[c],tip=(correct?"Correct":"Incorrect")+" · "+levels[difficulty]+" · "+names[c]+": "+pct(p.mean)+". "+fmt.format(p.n)+" target answers from "+fmt.format(p.people)+" people.";
+        const dot=svgNode("circle",{cx:xx,cy:y(p.mean),r:3.9,fill:col});
+        dot.append(svgNode("title",{},tip));f.append(dot);
+        add("text",{x:xx+(c?2:-2),y:y(p.mean)-8,"text-anchor":c?"start":"end",style:"font-size:10px"},(100*p.mean).toFixed(0));
+      }
+    }
+    group.replaceChildren(f);
+  }
+  find("comparisonValues").innerHTML=table.join("");
+}
+
+function render(){drawPlot();readValues();drawDiagnostics();drawConfidenceGroups();}
+const toggle=find("settingsToggle");
+toggle.onclick=()=>{
+  const open=document.body.classList.toggle("editing");
+  toggle.textContent=open?"Close controls":"Model parameters";
+  toggle.setAttribute("aria-expanded",String(open));
+};
+
+function pick(e){
+  if(!geometry)return;
+  const box=svg.getBoundingClientRect(),{x0,x1,top,bottom}=geometry;
+  const px=e.clientX-box.left,py=e.clientY-box.top;
+  if(py>=top && py<=bottom+22 && px>=x0-18 && px<=x1+18)chooseBin(Math.max(0,Math.min(4,Math.round(4*(px-x0)/(x1-x0)))));
+}
+svg.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")pick(e);});
+svg.addEventListener("click",pick);
+if(window.ResizeObserver){
+  const observer=new ResizeObserver(()=>{drawPlot();drawDiagnostics();drawConfidenceGroups();});
+  for(const name of ["plot","discrimination","calibration","groupWrong","groupRight"])observer.observe(find(name));
+}else window.addEventListener("resize",render);
+render();
+
+</script>
+</body></html>
