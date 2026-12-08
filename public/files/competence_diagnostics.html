@@ -39,20 +39,26 @@ header{margin-bottom:16px}h1{font-size:clamp(31px,3.3vw,48px)}
 .comparison{padding:14px 18px 10px;min-width:0}.compfacets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.compfacets h3{text-align:center;font-size:13px;font-weight:600;margin:2px 0 0}.compfacets svg{display:block;width:100%;height:clamp(170px,23vh,220px)}.compnumbers{margin-top:7px}.compnumbers summary{font-size:12px;cursor:pointer;color:var(--teal);font-weight:600}.compnumbers>div{overflow:auto}.compnumbers table{min-width:450px;table-layout:auto;font-size:12px}.compnumbers td:first-child,.compnumbers th:first-child{text-align:left}.compnumbers th,.compnumbers td{padding:3px}
 @media(max-width:690px){.comparison{order:2;width:100%;padding:12px}.compfacets{gap:4px}}
 @media(max-width:430px){.compfacets{grid-template-columns:1fr}.compfacets svg{height:170px}}
-.estimates .charthead,.estimates .legend{flex-wrap:wrap}
+.estimates .legend{flex-wrap:wrap}
 .estimates .legend{margin:8px 0 2px;gap:4px 17px}
 .estimate-frame{height:clamp(290px,44vh,440px);width:100%;position:relative}
 .estimate-frame canvas,.estimate-frame svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .estimate-frame[hidden]{display:none}
 .estimates .chartfoot{margin-bottom:5px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px 22px;flex-wrap:wrap}
+.version-select{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.version-select select{padding:7px 8px;max-width:100%;font-size:13px}
+body[data-model="v5"] .v4-only,body[data-model="v4"] .v5-only{display:none}
 </style>
 </head>
-<body><main>
-<header><h1>Social metacognition model diagnostics</h1></header>
+<body data-model="v5"><main>
+<header><h1>Social metacognition model diagnostics</h1>
+<label class="version-select" for="modelVersion">Model version
+<select id="modelVersion"><option value="v5" selected>v5 · Self-assessment only</option><option value="v4">v4 · Self-assessment and trial cue</option></select></label></header>
 <noscript><p>Open this HTML in a browser with JavaScript enabled to use the model controls.</p></noscript>
 <div class="layout"><div class="left">
 <section class="card chartcard" aria-labelledby="charttitle">
-<div class="charthead"><h2 id="charttitle">Inferring competence from one answer</h2><span class="status" id="status" role="status">20,000 participants</span></div>
+<div class="charthead"><h2 id="charttitle">Inferring competence from one answer</h2><span class="status" id="status" role="status">v5 · 20,000 participants</span></div>
 <p class="paneldesc">Mean accuracy on the other 14 questions, given the target answer.</p><div class="legend" aria-label="Chart legend">
 <div class="legendgroup" aria-label="Target difficulty"><span class="legenditem"><i class="dot" style="--c:var(--easy)"></i>Easy</span><span class="legenditem"><i class="dot" style="--c:var(--medium)"></i>Medium</span><span class="legenditem"><i class="dot" style="--c:var(--hard)"></i>Hard</span></div>
 <div class="legendgroup" aria-label="Target answer"><span class="legenditem"><i class="linekey"></i>Correct</span><span class="legenditem"><i class="linekey dashed"></i>Error</span></div></div>
@@ -71,7 +77,7 @@ header{margin-bottom:16px}h1{font-size:clamp(31px,3.3vw,48px)}
 <section class="card diagnostic"><h2>Confidence discrimination</h2><p class="paneldesc">Each person gets questions matched to their competence (β = θ), giving everyone 50% expected accuracy.</p>
 <div class="minilegend"><span class="legenditem"><i class="linekey"></i>Correct</span><span class="legenditem"><i class="linekey dashed"></i>Error</span></div>
 <svg id="discrimination" role="img" aria-labelledby="discT discD"><title id="discT">Mean confidence after correct and incorrect answers by competence</title><desc id="discD">The vertical gap measures how well confidence separates correct answers from errors at matched difficulty.</desc><g id="discDrawing"></g></svg>
-<p class="chartfoot">A larger vertical gap means people distinguish their correct answers from their errors more sharply.</p>
+<p class="chartfoot" id="discriminationNote">In v5 each person gives the same confidence on every matched question. The two curves coincide on average across simulations.</p>
 </section>
 <section class="card diagnostic"><h2>Confidence calibration</h2><p class="paneldesc">On the original 15 questions, how often are answers correct at each reported level of confidence?</p>
 <div class="minilegend"><span class="legenditem"><i class="linekey"></i>Simulated</span><span class="legenditem"><i class="diagkey"></i>Perfect</span></div>
@@ -79,8 +85,7 @@ header{margin-bottom:16px}h1{font-size:clamp(31px,3.3vw,48px)}
 <p class="chartfoot"><span id="calBias"></span> Points below the diagonal show overconfidence. Larger dots contain more responses.</p>
 </section></div>
 <section class="card comparison estimates" aria-labelledby="estimatesTitle">
-<div class="charthead"><h2 id="estimatesTitle">True and estimated competence after an error</h2>
-<button id="estimateExample" class="reset" type="button" title="Apply these two values and reset the other model parameters and question difficulties to their defaults.">Load example (r = 0.3, σθ = 0.8)</button></div>
+<h2 id="estimatesTitle">True and estimated competence after an error</h2>
 <p class="paneldesc" id="estimateDescription" aria-live="polite">Simulating responses to question 13 of 15…</p>
 <div class="legend" aria-label="Confidence on question 13"><strong>Reported confidence</strong>
 <span class="legenditem"><i class="dot" style="--c:#87979E"></i>Below 60%</span>
@@ -100,12 +105,13 @@ header{margin-bottom:16px}h1{font-size:clamp(31px,3.3vw,48px)}
 <details class="details"><summary>Question difficulties</summary><p>The 15 difficulties are evenly spaced. The lowest five are easy, the middle five medium, and the highest five hard. Participants know each item's difficulty.</p><div class="bank"><label>Easiest item β<input class="banknum" id="easiest" type="number" step="any"></label><label>Hardest item β<input class="banknum" id="hardest" type="number" step="any"></label></div><p class="bankmsg" id="bankmsg" aria-live="polite"></p></details>
 <details class="details"><summary>How the simulation works</summary>
 <dl><dt>Answers</dt><dd>Competence θ follows a standard normal distribution. A response is correct when θ − β + u &gt; 0, where trial noise u has SD ε.</dd>
-<dt>Cue reliability</dt><dd>Q = λθ + √(1 − λ²) z<sub>Q</sub>. True reliability is ρ = logistic(Q). Perceived reliability is ρ̂ = logistic(Q + b<sub>ρ</sub> + σ<sub>ρ</sub> z<sub>ρ</sub>). The internal cue v has SD ε and correlation ρ with u.</dd>
-<dt>Self-assessment</dt><dd>θ̂ = θ + b<sub>θ</sub> + σ<sub>θ</sub> r<sup>θ</sup> z<sub>θ</sub>. At r = 1, estimation noise has constant SD. At r &lt; 1, less competent participants have noisier estimates. The three z terms are independent standard normal draws for each participant.</dd>
-<dt>Confidence</dt><dd>c = Φ[(θ̂ − β + ρ̂v) / (ε√(1 − ρ̂²))]. Each point averages accuracy on the other 14 questions over targets with the indicated difficulty, outcome, and confidence. Bins include their lower endpoint. The last bin includes 100%.</dd>
-<dt>Low versus high confidence</dt><dd>Low includes 0–40% and high includes 60–100%. The middle is omitted from this comparison. Item groups use the same five questions per difficulty level as the inference curves. A dash indicates an empty cell.</dd><dt>Simulation design</dt><dd>The same 20,000 participants and trial shocks are used at every setting. The four original charts open with stored default values. The scatterplot runs locally on opening, and changing a parameter updates all five charts using the same random draws. The matched-difficulty plot reuses the 15 shocks for each person with β set to their own θ. Competence bins are 0.5 SD wide and centred at −2 through +2; the other charts use the full competence range. The calibration plot pools the original trials into ten fixed 10-point confidence bins and places each point at its actual mean confidence. Bias and noise in competence are in competence units. Bias and noise in cue reliability are on the logit scale.</dd></dl></details>
+<dt class="v4-only">Cue reliability</dt><dd class="v4-only">Q = λθ + √(1 − λ²) z<sub>Q</sub>. True reliability is ρ = logistic(Q). Perceived reliability is ρ̂ = logistic(Q + b<sub>ρ</sub> + σ<sub>ρ</sub> z<sub>ρ</sub>). The internal cue v has SD ε and correlation ρ with u. The z terms are independent standard normal draws per person.</dd>
+<dt>Self-assessment</dt><dd>θ̂ = θ + b<sub>θ</sub> + σ<sub>θ</sub> r<sup>θ</sup> z<sub>θ</sub>. Each participant draws z<sub>θ</sub> once from a standard normal distribution, independently of θ. At r = 1, estimation noise has constant SD. At r &lt; 1, less competent participants have noisier estimates.</dd>
+<dt>Confidence</dt><dd class="v5-only">c = Φ[(θ̂ − β) / ε]. Participants know the question difficulty. A person gives identical confidence to questions of equal difficulty, even when their answers differ in correctness.</dd><dd class="v4-only">c = Φ[(θ̂ − β + ρ̂v) / (ε√(1 − ρ̂²))]. The cue v varies across trials.</dd>
+<dt>Inference curves</dt><dd>Each point averages accuracy on the other 14 questions over targets with the indicated difficulty, outcome, and confidence. Bins include their lower endpoint. The last bin includes 100%.</dd>
+<dt>Low versus high confidence</dt><dd>Low includes 0–40% and high includes 60–100%. The middle is omitted from this comparison. Item groups use the same five questions per difficulty level as the inference curves. A dash indicates an empty cell.</dd><dt>Simulation design</dt><dd>Both versions use the same 20,000 participants and trial shocks at every setting. The four original charts open with stored default values. The scatterplot runs locally on opening, and changing a parameter updates all five charts using the same random draws. The matched-difficulty plot reuses the 15 shocks for each person with β set to their own θ. Competence bins are 0.5 SD wide and centred at −2 through +2. The other charts use the full competence range. The calibration plot pools the original trials into ten fixed 10-point confidence bins and places each point at its actual mean confidence. Bias and noise in competence are in competence units. <span class="v4-only">Bias and noise in cue reliability are on the logit scale.</span></dd></dl></details>
 </aside></div></main>
-<script id="data" type="application/json">{"rng":[867997715,-1714307528,-1848235303,-746171194,-1985613681,-1750604412,-576815435,51357682,-419248437,-400785520,-790858159,-388113442,-1716431161,1798412380,-204493395,1993137290,1707711619,1541929960,1551335625,-1643817482,630805503,957036084,1978600357,-1616333790,526383419,-121793728,1669933633,-700636402,-859125705,314842892,464287901,1675202234,-1875854093,-1382898280,376394425,-250502362,-1819372689,-99110172,737399957,1755434066,-851261525,-1974955280,-24913359,1541092926,-427190873,778916284,208469901,2077215978,2142828899,-1523795128,1167892649,1396587606,238857951,710433684,-1057236603,759033986,1347564059,-1334280544,-309623263,-726985362,310689559,1360539756,1530937981,-1739417830,-1024896557,1070677240,-140612967,-1075961466,236627535,1276653636,1511398005,1568678066,-2114635637,-1110944176,2082418193,677363870,-233618297,409975580,-116047507,-876286646,436782659,291187368,-1311526775,-687582538,-1184925249,-1000197900,1880201061,975920354,626187003,-210560512,-444739071,-76793906,206317047,-589368884,580582493,-1857433734,-417442125,-194673576,1633383033,226742246,1409427759,-1962844764,-1082306475,79865106,1464998251,829671856,1151758833,-553420034,1040606055,1636881532,1346401101,-54248022,-1645149405,-1169470968,1259647081,-588277482,-1346784097,-629098924,950551877,797505858,-23464997,-1501207200,-2074604063,-2129098194,702086359,-2073009364,640984637,-354994214,872926099,-618169416,-73504167,-207966650,-1677911025,-534037756,-274631115,-1920902798,999385675,-2145194736,1326556625,-597793442,-1474629049,-299328036,1684444461,820362762,-1867927549,634722664,928489545,1687687030,1443061631,1812720564,204989221,-2106669662,-664830789,-1702403904,-15582783,1749552270,920863671,-1037794164,-695910371,-854405062,-52580237,1877943064,-362851783,-675627866,-121405713,-1595029404,-1174762475,852770258,-1192547541,816693360,-1906783823,1225293758,1778970919,1318000444,1140827917,373386858,-1821717277,1171298504,412385321,-1181370922,-319522209,-1537486572,406352133,-1275805182,1255896475,-1940845536,-2036050527,2140323566,1529019031,-1135389204,1610926589,-334194534,-1328020141,-1701545352,-845796839,1803287302,1494045135,1319175620,704680437,1003704882,-174629877,-1242807344,-244064879,429509150,428367879,-1088667492,-1182553875,-420524342,1668045251,2014693416,214126601,1937804342,-1857747649,-624400780,-970854683,1362292322,-1975132549,616195968,1208377729,1636868430,441459063,1163188044,-1423227939,-2014015238,-617690573,-1360035368,-1053101575,-1401525914,-2020436817,-1768099036,-2027190315,-74017134,-1278346005,1857451824,1666900337,246039678,-1471070489,673716732,1265277645,1762090794,-639215965,-2038651000,-1378086935,1978700438,1001193503,-1834374188,-1150526267,-213824830,1725347675,-124030240,1815108961,1960424366,1411561559,-612300628,1550888381,1825225050,588906259,1826109752,1564846553,-465434682,722159503,1379504260,1425239477,-784987406,1371999691,-1511761264,-888810159,-1261310242,1679527367,504013660,1009548461,-291397750,-334445693,-1495451928,299286473,-260192010,-1058772225,2069340468,-644891995,1060624162,1288044603,-1999884736,404375873,-335153650,1146273591,-1456477684,-733149283,-223407686,1272030195,2531480,-1246867015,-1468606938,-969971089,-2033263132,1389380501,667529042,-910520661,-1840386576,191674673,1688783166,-157332313,-518267716,-1975431539,1440092138,-1423728541,2064610888,-894738519,1589653334,-777828897,1881818772,1040451717,-433155198,1145813275,1109694880,1824269601,-978491282,-2103953897,-2068219028,792220029,-38168038,881703123,11712504,1517087129,-626207610,-1212744369,1706351428,2084178293,1986626482,-1310687349,1456157008,59215121,1120326558,1704229767,1572062748,-266268563,146583626,1146547523,283862440,-430837879,-2008037962,-90074945,2021235700,1111574117,-1522696222,-241180165,2105324800,-2029129471,-865596722,44768503,-260719412,1168804701,-33402246,-662291021,1918140248,1467576697,-1468267802,978976815,1279494308,145276757,1076725778,1014030443,36971696,-1907470095,1069813246,313727591,740974460,-465321395,-43155286,14854691,-498531064,-289247383,-2134602730,-1533588577,-945970860,2076144709,1165794370,-1795523877,2142011488,-2146980639,-1764893394,339964887,448572972,-1407470275,-274646310,1324561043,-991693128,885778777,-1954782906,1691382543,-1009588732,1804887349,338541682,933474635,-1889482736,-2101803823,406354014,-1145886393,-1864914724,-1725864915,-1241480950,1174329091,-721398680,-369828023,-1481211274,339506815,-1125230924,-1141468635,-1677465438,177439675,2039217088,1822513345,-2022252658,1662597815,-572108916,-1291596003,1521374010,-888367245,-734454248,-161722055,1229320102,701650415,-2118454428,1416952597,-1920851758,229700139,-450290832,-1279285071,1421611710,2051844135,2081661500,-47057395,1083027818,-1797032989,988369864,1507933993,-1463965482,1783173471,-473711596,274636805,-1981061886,-895288165,-2014107872,1574106273,-855961106,-152800873,-1068850964,1725618429,1396808602,-1677038509,-399772296,472033561,-210719226,1477945551,1733537988,-1362984715,1396880690,-992959733,-698016048,-262521711,1239866654,-1002989817,-1976153188,-1158842387,925700554,-1966571325,-774110424,1014992649,2071068470,-1552606145,-210382476,-1032872475,-62189214,-379525765,-1279655296,1620344961,1643279438,861739127,-197025204,-1877421347,2037584890,757379379,-1265337128,-1575554823,-409691034,-1705481297,-2114642396,-1577781547,411531666,-12925973,569168432,58769521,407951230,1798043111,60269820,952887757,-1074355670,-521798237,-1011850616,197644009,1667990934,-1736927457,-816015660,1470204869,-331682366,386219611,-239563296,2111700065,217384622,-667209897,1478710188,-1288323907,-111494054,93546003,1498068024,3221721,-817251642,2001510031,183974788,-1853596491,-1670877710,-81308469,1922577808,-1272236975,-1399717410,-1662925625,-594563492,-1723511891,-1929223542,1819536003,-1505857048,-1112408375,-264094730,-32800257,-2033185740,-1855166043,1590884898,-1614280901,583452992,-1163433919,1620756750,20362807,1984410892,279549597,-1961847622,-930182413,1646697368,711545017,-1607988954,1370243439,1739720932,485012117,-1442999726,-1831971413,1597982960,-984508367,-1086170050,-485424217,-1250531396,-1160667763,-597142806,514475875,2069770568,-1003086167,-41016746,1692785887,1428697492,1833449349,1697330818,1809924123,331134112,401130529,-1149518994,638037271,-2063153556,-1528012675,1923915034,894312403,-956288264,-1867028327,-1681422458,1747932239,696092228,530184309,408872626,1013433995,1790577744,-169087983,-721820002,594653831,-626798308,938008429,2017489738,79762499,-1326997336,223096457,-1293469514,968861631,-1581447436,615314789,475767522,-7804677,2104643584,-1835397119,1211096526,442897399,1723369420,678828637,-2142841478,654976179,-340821416,521367673,1337996774,-712124625,229749668,-1324339627,-895194350,170633067,65044400,15871985,1045471486,-1615081113,1148185212,1728254285,-1230847062],"baseline":{"count":[3500,3063,3262,3478,4769,1330,2481,4433,8341,65343,17812,8360,6390,5325,5184,3409,4508,6041,8639,34332,47622,10174,6040,4173,3200,4238,3681,3927,4551,12394],"other":[9442,10021,13016,16236,28778,5169,10749,22528,49346,591027,77435,47800,41928,38984,43782,20499,31678,46701,73064,359440,288566,83874,55222,40874,33674,36099,35022,39915,49020,147183],"calN":[56891,21020,16770,15497,14987,15106,16218,18289,23961,101261],"calConf":[1685.7871326817813,3097.5028851491033,4173.999806414406,5414.262951596131,6745.147911063736,8311.820152202958,10556.795935395889,13744.767124796374,20441.20299835517,99173.81561608458],"calRight":[4476,4501,4931,5739,6702,7699,9498,12033,17860,94209],"discN":[4158,9760,18454,26048,29440,26011,18103,9989,4195,4242,9830,18386,26197,29345,26174,18122,10021,4310],"discConf":[2095.0817678863764,4687.183109278194,8928.181227465735,12232.988997376562,13279.194594522312,11293.80813579509,7504.596397729538,3986.5538494642833,1666.0585846000674,2433.961857623376,5561.137145158783,11021.589282615918,15896.915746018496,18063.40904308514,16525.756989366888,11758.194873599294,6664.595316086206,3002.1935115690803],"grouped":[{"n":6563,"people":3422,"mean":0.21182603774406303},{"n":8247,"people":5856,"mean":0.38987337386755355},{"n":26172,"people":10220,"mean":0.3417911180978581},{"n":10509,"people":6933,"mean":0.5625518263257344},{"n":57796,"people":16683,"mean":0.46028889789703686},{"n":7373,"people":4683,"mean":0.7222103815078181},{"n":3811,"people":2528,"mean":0.29834689057990027},{"n":73684,"people":18369,"mean":0.6207715185308693},{"n":7917,"people":5412,"mean":0.47075010375502985},{"n":42971,"people":14040,"mean":0.7189300425203708},{"n":7919,"people":5781,"mean":0.6415041581729295},{"n":16945,"people":7469,"mean":0.8270581292416642}],"n":20000}}</script>
+<script id="data" type="application/json">{"rng":[867997715,-1714307528,-1848235303,-746171194,-1985613681,-1750604412,-576815435,51357682,-419248437,-400785520,-790858159,-388113442,-1716431161,1798412380,-204493395,1993137290,1707711619,1541929960,1551335625,-1643817482,630805503,957036084,1978600357,-1616333790,526383419,-121793728,1669933633,-700636402,-859125705,314842892,464287901,1675202234,-1875854093,-1382898280,376394425,-250502362,-1819372689,-99110172,737399957,1755434066,-851261525,-1974955280,-24913359,1541092926,-427190873,778916284,208469901,2077215978,2142828899,-1523795128,1167892649,1396587606,238857951,710433684,-1057236603,759033986,1347564059,-1334280544,-309623263,-726985362,310689559,1360539756,1530937981,-1739417830,-1024896557,1070677240,-140612967,-1075961466,236627535,1276653636,1511398005,1568678066,-2114635637,-1110944176,2082418193,677363870,-233618297,409975580,-116047507,-876286646,436782659,291187368,-1311526775,-687582538,-1184925249,-1000197900,1880201061,975920354,626187003,-210560512,-444739071,-76793906,206317047,-589368884,580582493,-1857433734,-417442125,-194673576,1633383033,226742246,1409427759,-1962844764,-1082306475,79865106,1464998251,829671856,1151758833,-553420034,1040606055,1636881532,1346401101,-54248022,-1645149405,-1169470968,1259647081,-588277482,-1346784097,-629098924,950551877,797505858,-23464997,-1501207200,-2074604063,-2129098194,702086359,-2073009364,640984637,-354994214,872926099,-618169416,-73504167,-207966650,-1677911025,-534037756,-274631115,-1920902798,999385675,-2145194736,1326556625,-597793442,-1474629049,-299328036,1684444461,820362762,-1867927549,634722664,928489545,1687687030,1443061631,1812720564,204989221,-2106669662,-664830789,-1702403904,-15582783,1749552270,920863671,-1037794164,-695910371,-854405062,-52580237,1877943064,-362851783,-675627866,-121405713,-1595029404,-1174762475,852770258,-1192547541,816693360,-1906783823,1225293758,1778970919,1318000444,1140827917,373386858,-1821717277,1171298504,412385321,-1181370922,-319522209,-1537486572,406352133,-1275805182,1255896475,-1940845536,-2036050527,2140323566,1529019031,-1135389204,1610926589,-334194534,-1328020141,-1701545352,-845796839,1803287302,1494045135,1319175620,704680437,1003704882,-174629877,-1242807344,-244064879,429509150,428367879,-1088667492,-1182553875,-420524342,1668045251,2014693416,214126601,1937804342,-1857747649,-624400780,-970854683,1362292322,-1975132549,616195968,1208377729,1636868430,441459063,1163188044,-1423227939,-2014015238,-617690573,-1360035368,-1053101575,-1401525914,-2020436817,-1768099036,-2027190315,-74017134,-1278346005,1857451824,1666900337,246039678,-1471070489,673716732,1265277645,1762090794,-639215965,-2038651000,-1378086935,1978700438,1001193503,-1834374188,-1150526267,-213824830,1725347675,-124030240,1815108961,1960424366,1411561559,-612300628,1550888381,1825225050,588906259,1826109752,1564846553,-465434682,722159503,1379504260,1425239477,-784987406,1371999691,-1511761264,-888810159,-1261310242,1679527367,504013660,1009548461,-291397750,-334445693,-1495451928,299286473,-260192010,-1058772225,2069340468,-644891995,1060624162,1288044603,-1999884736,404375873,-335153650,1146273591,-1456477684,-733149283,-223407686,1272030195,2531480,-1246867015,-1468606938,-969971089,-2033263132,1389380501,667529042,-910520661,-1840386576,191674673,1688783166,-157332313,-518267716,-1975431539,1440092138,-1423728541,2064610888,-894738519,1589653334,-777828897,1881818772,1040451717,-433155198,1145813275,1109694880,1824269601,-978491282,-2103953897,-2068219028,792220029,-38168038,881703123,11712504,1517087129,-626207610,-1212744369,1706351428,2084178293,1986626482,-1310687349,1456157008,59215121,1120326558,1704229767,1572062748,-266268563,146583626,1146547523,283862440,-430837879,-2008037962,-90074945,2021235700,1111574117,-1522696222,-241180165,2105324800,-2029129471,-865596722,44768503,-260719412,1168804701,-33402246,-662291021,1918140248,1467576697,-1468267802,978976815,1279494308,145276757,1076725778,1014030443,36971696,-1907470095,1069813246,313727591,740974460,-465321395,-43155286,14854691,-498531064,-289247383,-2134602730,-1533588577,-945970860,2076144709,1165794370,-1795523877,2142011488,-2146980639,-1764893394,339964887,448572972,-1407470275,-274646310,1324561043,-991693128,885778777,-1954782906,1691382543,-1009588732,1804887349,338541682,933474635,-1889482736,-2101803823,406354014,-1145886393,-1864914724,-1725864915,-1241480950,1174329091,-721398680,-369828023,-1481211274,339506815,-1125230924,-1141468635,-1677465438,177439675,2039217088,1822513345,-2022252658,1662597815,-572108916,-1291596003,1521374010,-888367245,-734454248,-161722055,1229320102,701650415,-2118454428,1416952597,-1920851758,229700139,-450290832,-1279285071,1421611710,2051844135,2081661500,-47057395,1083027818,-1797032989,988369864,1507933993,-1463965482,1783173471,-473711596,274636805,-1981061886,-895288165,-2014107872,1574106273,-855961106,-152800873,-1068850964,1725618429,1396808602,-1677038509,-399772296,472033561,-210719226,1477945551,1733537988,-1362984715,1396880690,-992959733,-698016048,-262521711,1239866654,-1002989817,-1976153188,-1158842387,925700554,-1966571325,-774110424,1014992649,2071068470,-1552606145,-210382476,-1032872475,-62189214,-379525765,-1279655296,1620344961,1643279438,861739127,-197025204,-1877421347,2037584890,757379379,-1265337128,-1575554823,-409691034,-1705481297,-2114642396,-1577781547,411531666,-12925973,569168432,58769521,407951230,1798043111,60269820,952887757,-1074355670,-521798237,-1011850616,197644009,1667990934,-1736927457,-816015660,1470204869,-331682366,386219611,-239563296,2111700065,217384622,-667209897,1478710188,-1288323907,-111494054,93546003,1498068024,3221721,-817251642,2001510031,183974788,-1853596491,-1670877710,-81308469,1922577808,-1272236975,-1399717410,-1662925625,-594563492,-1723511891,-1929223542,1819536003,-1505857048,-1112408375,-264094730,-32800257,-2033185740,-1855166043,1590884898,-1614280901,583452992,-1163433919,1620756750,20362807,1984410892,279549597,-1961847622,-930182413,1646697368,711545017,-1607988954,1370243439,1739720932,485012117,-1442999726,-1831971413,1597982960,-984508367,-1086170050,-485424217,-1250531396,-1160667763,-597142806,514475875,2069770568,-1003086167,-41016746,1692785887,1428697492,1833449349,1697330818,1809924123,331134112,401130529,-1149518994,638037271,-2063153556,-1528012675,1923915034,894312403,-956288264,-1867028327,-1681422458,1747932239,696092228,530184309,408872626,1013433995,1790577744,-169087983,-721820002,594653831,-626798308,938008429,2017489738,79762499,-1326997336,223096457,-1293469514,968861631,-1581447436,615314789,475767522,-7804677,2104643584,-1835397119,1211096526,442897399,1723369420,678828637,-2142841478,654976179,-340821416,521367673,1337996774,-712124625,229749668,-1324339627,-895194350,170633067,65044400,15871985,1045471486,-1615081113,1148185212,1728254285,-1230847062],"baseline":{"count":[5853,1109,1200,1534,8376,5974,2289,2868,5001,65796,16346,4408,4293,5060,12964,5086,2964,4135,6914,37830,38185,9573,7745,6059,9647,3540,3027,3918,5223,13083],"other":[18926,5455,6439,8695,37978,24333,12915,17419,33494,590658,78392,29646,30946,37385,73560,29688,22130,33777,60491,385296,247352,80476,67720,52470,54192,28479,29073,40144,56592,152951],"calN":[60898,14086,11856,11514,11726,12433,13583,16208,22531,125165],"calConf":[1115.1655385932586,2076.74892168842,2955.0515643860153,4029.454026562583,5275.965663496402,6850.829174305534,8844.084958026417,12179.812904656372,19236.708891774906,122956.29423348508],"calRight":[10616,3984,3916,4364,4916,6005,7260,9878,15418,101291],"discN":[4158,9760,18454,26048,29440,26011,18103,9989,4195,4242,9830,18386,26197,29345,26174,18122,10021,4310],"discConf":[2103.996898888916,4709.537141319062,9235.185582731327,12643.666376814635,13405.160683674818,11179.829801674055,7323.954466442468,3826.7938442700065,1517.7922760770723,2180.331781515021,4950.81485164322,10130.097830252971,15061.519762770216,17757.602586000743,16754.95820441681,12165.08137326171,6956.017110606233,3106.4947145324263],"grouped":[{"n":6962,"people":3371,"mean":0.2501436368859523},{"n":9910,"people":5703,"mean":0.33640622747585414},{"n":20754,"people":8113,"mean":0.371831936012335},{"n":18024,"people":8449,"mean":0.4396717075645172},{"n":47758,"people":15029,"mean":0.4903112717091527},{"n":15706,"people":6917,"mean":0.4850830437867239},{"n":8263,"people":3551,"mean":0.32198613440293217},{"n":70797,"people":17215,"mean":0.629719984099407},{"n":8050,"people":4861,"mean":0.4597870452528838},{"n":44744,"people":14266,"mean":0.7116468927996731},{"n":6567,"people":5038,"mean":0.6259870782483847},{"n":18306,"people":8165,"mean":0.8176202962338656}],"n":20000},"baselineV5":{"count":[5100,1093,1111,1600,9168,5535,2371,3220,6006,64796,13505,4124,4812,6676,13954,4707,3302,5085,9997,33838,31295,12371,10884,8331,8328,3680,4080,6104,7872,7055],"other":[14755,4787,5379,8597,43975,21408,12550,18769,39643,586449,56808,25794,32667,49771,84889,25795,23627,40378,87833,353749,181572,102092,97565,76176,44805,28345,38613,63349,89324,87608],"calN":[49437,14385,13518,13823,14853,16363,18434,22048,29912,107227],"calConf":[998.4956339235966,2140.798727757498,3380.1398286178596,4843.96212401779,6691.191893455625,9012.791694426422,12002.396028215444,16575.77392925324,25528.98076300315,104392.62548275711],"calRight":[9708,4214,4535,5218,6402,8007,10182,13693,21357,84332],"discN":[4158,9760,18454,26048,29440,26011,18103,9989,4195,4242,9830,18386,26197,29345,26174,18122,10021,4310],"discConf":[2117.9819016147108,4814.246425774547,9677.873274701287,13808.078386498735,15633.67653669684,13908.77179305795,9710.697928747199,5376.815532134616,2269.018034956449,2162.242920470413,4859.549752236763,9701.717308762147,13889.64555348095,15596.134617124737,13987.406803581915,9744.898229291844,5401.621599138702,2329.9774522947673],"grouped":[{"n":6193,"people":2770,"mean":0.22539272450462502},{"n":10768,"people":6249,"mean":0.3487316917851836},{"n":17629,"people":6021,"mean":0.3346839217847216},{"n":20630,"people":9550,"mean":0.46624195000346236},{"n":43666,"people":12689,"mean":0.4640158083111411},{"n":16659,"people":7038,"mean":0.518728615162975},{"n":7906,"people":3068,"mean":0.30680134436774964},{"n":70802,"people":16885,"mean":0.6316326818854996},{"n":8009,"people":4482,"mean":0.44077198865561956},{"n":43835,"people":13487,"mean":0.7195522169173361},{"n":7760,"people":5541,"mean":0.6163291605301915},{"n":14927,"people":6367,"mean":0.8466537147450928}],"n":20000}}</script>
 <script>
 /* The worker and the offline main-thread fallback both run this engine.
    R's 624-word MT state comes from set.seed(20261127); uniforms are paired
@@ -172,7 +178,7 @@ function simulationEngine(initialState, emit) {
     emit(result);
   }
   function snapshot(job) {
-    const result={id:job.id,n:job.pos,estimates:summarizeEstimates(job),grouped:job.grouped.map(({people,n,other})=>({
+    const result={id:job.id,version:job.version,n:job.pos,estimates:summarizeEstimates(job),grouped:job.grouped.map(({people,n,other})=>({
       people,n,mean:n?other/(14*n):null
     }))};
     for (const key of ["count","other","calN","calConf","calRight","discN","discConf"]) {
@@ -229,12 +235,19 @@ function simulationEngine(initialState, emit) {
   const cuts = [-0.8416212335729143,-0.2533471031357997,0.2533471031357997,0.8416212335729143];
   const cells = new Uint8Array(J), personCells=new Uint8Array(12);
   function runChunk(job,end) {
-    const p=job.params, independentWeight=Math.sqrt(1-p.lambda*p.lambda);
+    const p=job.params, useCue=job.version==="v4";
+    const independentWeight=useCue?Math.sqrt(1-p.lambda*p.lambda):0;
     const step=(p.hardest-p.easiest)/(J-1);
     for(let i=job.pos;i<end;i++){
-      const ability=theta[i], q=p.lambda*ability+independentWeight*zQuality[i];
-      const rho=1/(1+Math.exp(-q)), rh=1/(1+Math.exp(-q-p.bRho-p.sRho*zReliability[i]));
-      const cueWeight=Math.sqrt(1-rho*rho), denom=Math.sqrt(1-rh*rh);
+      const ability=theta[i];
+      let rho=0, rh=0, cueWeight=0, remainingSD=1;
+      if(useCue){
+        const q=p.lambda*ability+independentWeight*zQuality[i];
+        rho=1/(1+Math.exp(-q));
+        rh=1/(1+Math.exp(-q-p.bRho-p.sRho*zReliability[i]));
+        cueWeight=Math.sqrt(1-rho*rho);
+        remainingSD=Math.sqrt(1-rh*rh);
+      }
       const self=ability+p.bTheta+p.sTheta*Math.pow(p.r,ability)*zSelf[i];
       const group=Math.floor(2*ability+0.5)+4;
       const matchedMargin=(self-ability)/p.eps;
@@ -242,8 +255,8 @@ function simulationEngine(initialState, emit) {
       for(let j=0;j<J;j++){
         const beta=p.easiest+step*j, index=j*N+i;
         const u=luck[index], right=+(ability-beta+p.eps*u>0);
-        const v=rho*u+cueWeight*cueNoise[index];
-        const z=((self-beta)/p.eps+rh*v)/denom;
+        const weightedCue=useCue?rh*(rho*u+cueWeight*cueNoise[index]):0;
+        const z=((self-beta)/p.eps+weightedCue)/remainingSD;
         const bin=+(z>=cuts[0]) + +(z>=cuts[1]) + +(z>=cuts[2]) + +(z>=cuts[3]);
         if(j===estimateItem && !right){
           const band=Number(bin>=3)+Number(bin===4);
@@ -257,7 +270,7 @@ function simulationEngine(initialState, emit) {
         if (group>=0 && group<9) {
           const dc=group+9*Number(u>0);
           job.discN[dc]++;
-          job.discConf[dc]+=phi((matchedMargin+rh*v)/denom);
+          job.discConf[dc]+=phi((matchedMargin+weightedCue)/remainingSD);
         }
         const difficulty=Math.floor(j/5);
         // Inclusive boundaries: low = [0,.4], high = [.6,1].
@@ -294,21 +307,23 @@ const specs = [
   ]],
   ["Self-assessment", [
     ["bTheta","b<sub>θ</sub>","Bias in perceived competence",-2,2,.05,.1,"Mean perceived competence minus actual competence."],
-    ["sTheta","σ<sub>θ</sub>","Self-estimation noise",0,3,.05,.6,"SD of self-estimation errors for a person of average competence."],
-    ["r","r","Noise scaling by competence",.1,2,.01,1,"The noise SD is multiplied by r to the power θ. Below 1, lower performers have noisier estimates."]
+    ["sTheta","σ<sub>θ</sub>","Self-estimation noise",0,3,.05,.8,"SD of self-estimation errors for a person of average competence."],
+    ["r","r","Noise scaling by competence",.1,2,.01,.3,"The noise SD is multiplied by r to the power θ. Below 1, lower performers have noisier estimates."]
   ]],
   ["Performance", [
-    ["eps","ε","Trial noise",.1,3,.05,1,"SD of the trial shock and of the internal cue, in competence units."]
+    ["eps","ε","Trial noise",.1,3,.05,1,"SD of the trial shock, in competence units."]
   ]]
 ];
 const controls=document.getElementById("controls");
 const defaults={easiest:-1.75,hardest:1.25}, inputs=new Map();
-let params, result=data.baseline, generation=0, timer, selectedBin=4;
+const baselines={v4:{...data.baseline,version:"v4"},v5:{...data.baselineV5,version:"v5"}};
+const cueParameters=new Set(specs[0][1].map(item=>item[0]));
+let modelVersion="v5", params, result=baselines[modelVersion], generation=0, timer, selectedBin=4;
 const bins=["0–20","20–40","40–60","60–80","80–100"], levels=["Easy","Medium","Hard"],
       colors=["#3A9AB2","#DCCB4E","#F11B00"];
 const find=id=>document.getElementById(id);
 for(const [group,items] of specs){
-  const section=document.createElement("section"); section.className="paramgroup";
+  const section=document.createElement("section"); section.className=group==="Cue reliability"?"paramgroup v4-only":"paramgroup";
   const heading=document.createElement("h3"); heading.textContent=group; section.append(heading);
   for(const [key,symbol,label,min,max,step,value,help] of items){
     defaults[key]=value;
@@ -354,8 +369,18 @@ function changeBank(){
   params.easiest=lo;params.hardest=hi;recalculate();
 }
 find("easiest").onchange=changeBank;find("hardest").onchange=changeBank;
-find("reset").onclick=()=>{params={...defaults};resetInputs();recalculate();};
-find("estimateExample").onclick=()=>{params={...defaults,r:0.3,sTheta:0.8};resetInputs();recalculate();};
+function activeParameters(){return Object.keys(defaults).filter(key=>modelVersion==="v4"||!cueParameters.has(key));}
+find("reset").onclick=()=>{
+  for(const key of activeParameters())params[key]=defaults[key];
+  resetInputs();recalculate();
+};
+const versionSelect=find("modelVersion");
+versionSelect.value=modelVersion;
+versionSelect.onchange=()=>{
+  modelVersion=versionSelect.value;
+  document.body.setAttribute("data-model",modelVersion);
+  recalculate();
+};
 resetInputs();
 const binSelect=find("bin");
 bins.forEach((s,i)=>binSelect.add(new Option(s+"%",i)));
@@ -368,17 +393,18 @@ let dispatch=null,failedWorker=false;
 const fmt=new Intl.NumberFormat("en-US");
 function status(s,busy){find("status").textContent=s;find("status").classList.toggle("pending",busy);}
 function receive(next){
-  if(next.id!==generation)return;
-  if(atDefaults())data.baseline=next;
+  if(next.id!==generation || next.version!==modelVersion)return;
+  if(atDefaults())baselines[modelVersion]=next;
   result=next;render();
-  status(fmt.format(next.n)+" participants",false);
+  status(next.version+" · "+fmt.format(next.n)+" participants",false);
 }
+function requestCurrent(){dispatch({id:generation,version:modelVersion,params:{...params}});}
 function fallback(){
   if(failedWorker)return;
   failedWorker=true;
   const request=simulationEngine(data.rng,receive);
   dispatch=job=>request(job);
-  if(!atDefaults() || !data.baseline.estimates)dispatch({id:generation,params:{...params}});
+  if(!atDefaults() || !baselines[modelVersion].estimates)requestCurrent();
 }
 try{
   const code="const run=("+simulationEngine.toString()+")("+JSON.stringify(data.rng)+", msg=>postMessage(msg)); onmessage=e=>run(e.data);";
@@ -388,16 +414,16 @@ try{
   worker.onerror=e=>{e.preventDefault();worker.terminate();fallback();};
   dispatch=job=>worker.postMessage(job);
 }catch(e){fallback();}
-function atDefaults(){return Object.keys(defaults).every(k=>params[k]===defaults[k]);}
+function atDefaults(){return activeParameters().every(k=>params[k]===defaults[k]);}
 function recalculate(){
   generation++;clearTimeout(timer);
   if(atDefaults()){
-    result=data.baseline;status("20,000 participants",false);render();
-    if(!result.estimates)dispatch({id:generation,params:{...params}});
+    result=baselines[modelVersion];status(modelVersion+" · 20,000 participants",false);render();
+    if(!result.estimates)requestCurrent();
     return;
   }
-  status("Updating curves…",true);
-  timer=setTimeout(()=>dispatch({id:generation,params:{...params}}),22);
+  status(result.version===modelVersion?"Updating "+modelVersion+"…":"Showing "+result.version+" · updating "+modelVersion+"…",true);
+  timer=setTimeout(requestCurrent,22);
 }
 const svg=find("plot"),drawing=find("drawing");
 let geometry=null;
@@ -483,6 +509,9 @@ function diagnosticSeries(frame,points,dash){
   frame.layer.append(...dots);
 }
 function drawDiagnostics(){
+  find("discriminationNote").textContent=result.version==="v5"
+    ?"In v5 each person gives the same confidence on every matched question. The two curves coincide on average across simulations."
+    :"A larger vertical gap means people distinguish their correct answers from their errors more sharply.";
   const f=diagnosticFrame("discrimination","discDrawing",-2,2,[-2,-1,0,1,2],"True competence θ (SD)","Mean confidence (%)");
   for(const correct of [1,0]){
     const points=Array.from({length:9},(_,i)=>{
@@ -639,7 +668,7 @@ if(window.ResizeObserver){
   for(const name of ["plot","discrimination","calibration","groupWrong","groupRight","estimateFrame"])observer.observe(find(name));
 }else window.addEventListener("resize",render);
 render();
-if(!failedWorker)dispatch({id:generation,params:{...params}});
+if(!failedWorker)requestCurrent();
 
 </script>
 </body></html>
