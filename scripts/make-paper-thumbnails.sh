@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Render page 1 of every PDF in public/files/ to public/images/papers/<name>.png
-# for the "Selected papers" carousel (src/components/Site/PaperCarousel.js).
+# for the papers carousel of the Publications section (src/components/Site/PaperCarousel.js).
 #
 #   npm run thumbnails            # only PDFs newer than their PNG
 #   npm run thumbnails -- --force # re-render everything
@@ -20,7 +20,7 @@ page_for() {
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="$ROOT/public/files"
 OUT="$ROOT/public/images/papers"
-WIDTH="${THUMB_WIDTH:-1080}"  # 3x CARD_WIDTH in PaperCarousel.js (crisp on Retina + browser zoom)
+WIDTH="${THUMB_WIDTH:-1080}"  # 3.6x CARD_WIDTH in PaperCarousel.js (crisp on Retina + browser zoom)
 FORCE="${1:-}"
 
 if ! command -v pdftoppm >/dev/null 2>&1; then

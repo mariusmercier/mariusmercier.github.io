@@ -11,17 +11,18 @@ import PropTypes from 'prop-types';
 
 import { event as gaEvent } from '../../../lib/gtag';
 import { COLORS } from './tokens';
+import Venue from './Venue';
 
-const CARD_WIDTH = 360;
-const CARD_HEIGHT = 468; // ~1:1.3 — a Letter page shows almost whole, A4 loses the bottom ~8%
+const CARD_WIDTH = 300;
+const CARD_HEIGHT = 400; // 3:4 — a Letter page loses ~1.5% on each side, A4 the bottom ~6%
 // Cards shrink below CARD_WIDTH on narrow columns, always leaving a peek of the next card.
-const CARD_BASIS = `min(${CARD_WIDTH}px, 85%)`;
-const GAP = 16;
-const ARROW_SIZE = 32;
+const CARD_BASIS = `min(${CARD_WIDTH}px, 72%)`;
+const GAP = 24;
+const ARROW_SIZE = 44;
 const EDGE_TOLERANCE = 2;
 
 // Only self-hosted PDFs (public/files/<name>.pdf) get a thumbnail, produced by
-// scripts/make-paper-thumbnails.sh as public/images/papers/<name>.png (3x CARD_WIDTH wide).
+// scripts/make-paper-thumbnails.sh as public/images/papers/<name>.png (1080px wide).
 const SELF_HOSTED_PDF = /^(?:https?:\/\/mariusmercier\.github\.io)?\/files\/([^/]+)\.pdf$/;
 
 export const thumbnailFor = (pdfUrl) => {
@@ -29,25 +30,40 @@ export const thumbnailFor = (pdfUrl) => {
   return match ? `/images/papers/${match[1]}.png` : null;
 };
 
-const arrowStyle = (side) => ({
-  position: 'absolute',
-  top: '50%',
-  [side]: -ARROW_SIZE / 2,
-  transform: 'translateY(-50%)',
+const arrowStyle = {
   width: ARROW_SIZE,
   height: ARROW_SIZE,
   padding: 0,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  border: `1px solid ${COLORS.accent}`,
   borderRadius: '50%',
-  border: `0.5px solid ${COLORS.line}`,
-  color: COLORS.ink,
-  fontSize: 20,
-  lineHeight: 1,
-  zIndex: 2,
-  // background / cursor / opacity change on :hover and :disabled, so they live in
+  // background / color / cursor / opacity change on :hover and :disabled, so they live in
   // .paper-carousel-arrow in src/static/css/main.scss (inline styles would override them).
-});
+};
 
-const PaperCarousel = ({ papers }) => {
+const Chevron = ({ d }) => (
+  <svg
+    aria-hidden="true"
+    width="18"
+    height="18"
+    viewBox="0 0 18 18"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d={d} />
+  </svg>
+);
+
+Chevron.propTypes = { d: PropTypes.string.isRequired };
+
+// The first pages of the selected papers, as a horizontal strip. `heading` is the title of
+// the section the strip belongs to: the two buttons sit on the same row, to its right.
+const PaperCarousel = ({ papers, heading }) => {
   const scrollerRef = useRef(null);
   const [edges, setEdges] = useState({ atStart: true, atEnd: true });
 
@@ -55,10 +71,10 @@ const PaperCarousel = ({ papers }) => {
   const cards = useMemo(() => papers
     .filter((p) => Number.isFinite(p.selected))
     .sort((a, b) => a.selected - b.selected)
-    .flatMap((p) => {
-      const pdf = p.links && p.links.pdf;
+    .flatMap((paper) => {
+      const pdf = paper.links && paper.links.pdf;
       const thumbnail = thumbnailFor(pdf);
-      return thumbnail ? [{ title: p.title, pdf, thumbnail }] : [];
+      return thumbnail ? [{ paper, pdf, thumbnail }] : [];
     }), [papers]);
 
   const updateEdges = useCallback(() => {
@@ -89,37 +105,61 @@ const PaperCarousel = ({ papers }) => {
     if (!el) return;
     const first = el.firstElementChild;
     const step = first ? first.getBoundingClientRect().width + GAP : el.clientWidth;
-    el.scrollBy({ left: direction * step, behavior: 'smooth' });
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollBy({ left: direction * step, behavior: still ? 'auto' : 'smooth' });
   };
 
-  if (cards.length === 0) return null;
+  if (cards.length === 0) return heading;
 
   return (
-    <section aria-label="Selected papers" style={{ position: 'relative' }}>
-      <button
-        type="button"
-        className="paper-carousel-arrow"
-        aria-label="Previous papers"
-        disabled={edges.atStart}
-        onClick={() => scrollByCards(-1)}
-        style={arrowStyle('left')}
+    <>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          gap: 16,
+        }}
       >
-        &lsaquo;
-      </button>
+        {heading}
+        <div className="paper-carousel-arrows">
+          <button
+            type="button"
+            className="paper-carousel-arrow"
+            aria-label="Previous papers"
+            disabled={edges.atStart}
+            onClick={() => scrollByCards(-1)}
+            style={arrowStyle}
+          >
+            <Chevron d="M11 3.5 5.5 9l5.5 5.5" />
+          </button>
+          <button
+            type="button"
+            className="paper-carousel-arrow"
+            aria-label="Next papers"
+            disabled={edges.atEnd}
+            onClick={() => scrollByCards(1)}
+            style={arrowStyle}
+          >
+            <Chevron d="M7 3.5 12.5 9 7 14.5" />
+          </button>
+        </div>
+      </div>
       <div
         ref={scrollerRef}
         className="paper-carousel"
+        role="region"
+        aria-label="First pages of selected papers"
         style={{
           display: 'flex',
           gap: GAP,
           overflowX: 'auto',
           overscrollBehaviorX: 'contain',
           scrollSnapType: 'x proximity',
-          // Room for the 3px hover lift and its shadow: overflow-x: auto also clips vertically.
-          padding: '8px 0 16px',
+          paddingBottom: 4,
         }}
       >
-        {cards.map(({ title, pdf, thumbnail }) => (
+        {cards.map(({ paper, pdf, thumbnail }) => (
           <a
             key={thumbnail}
             className="paper-card"
@@ -129,18 +169,22 @@ const PaperCarousel = ({ papers }) => {
             onClick={() => gaEvent({
               action: 'publication_link_click',
               category: 'publication',
-              label: `${title} — thumbnail`,
+              label: `${paper.title} — thumbnail`,
             })}
             style={{
               flex: `0 0 ${CARD_BASIS}`,
               scrollSnapAlign: 'start',
-              display: 'block',
-              lineHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 12,
+              color: COLORS.ink,
+              textDecoration: 'none',
             }}
           >
+            {/* The caption names the link; the page image adds nothing to read out. */}
             <img
               src={thumbnail}
-              alt={title}
+              alt=""
               width={CARD_WIDTH}
               height={CARD_HEIGHT}
               loading="lazy"
@@ -153,33 +197,33 @@ const PaperCarousel = ({ papers }) => {
                 aspectRatio: `${CARD_WIDTH} / ${CARD_HEIGHT}`,
                 objectFit: 'cover',
                 objectPosition: 'top',
-                border: `0.5px solid ${COLORS.line}`,
-                background: COLORS.panel,
+                background: '#fff',
+                border: `1px solid ${COLORS.rule}`,
               }}
             />
+            <span style={{ fontSize: 15, lineHeight: 1.38 }}>
+              {paper.title}. <Venue paper={paper} short />, {paper.year}
+            </span>
           </a>
         ))}
       </div>
-      <button
-        type="button"
-        className="paper-carousel-arrow"
-        aria-label="Next papers"
-        disabled={edges.atEnd}
-        onClick={() => scrollByCards(1)}
-        style={arrowStyle('right')}
-      >
-        &rsaquo;
-      </button>
-    </section>
+    </>
   );
 };
 
 PaperCarousel.propTypes = {
   papers: PropTypes.arrayOf(PropTypes.shape({
     title: PropTypes.string.isRequired,
+    year: PropTypes.string.isRequired,
+    venue: PropTypes.string.isRequired,
+    venueShort: PropTypes.string,
+    workingPaper: PropTypes.bool,
     selected: PropTypes.number,
     links: PropTypes.objectOf(PropTypes.string),
   })).isRequired,
+  heading: PropTypes.node,
 };
+
+PaperCarousel.defaultProps = { heading: null };
 
 export default PaperCarousel;

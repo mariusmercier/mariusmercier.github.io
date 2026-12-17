@@ -7,7 +7,7 @@ const ResumePage = () => (
   <SiteScroll
     aboutMarkdown={getMarkdownContent('about.md')}
     lastUpdated={getLastUpdated()}
-    initialAnchor="cv"
+    initialAnchor="background"
   />
 );
 

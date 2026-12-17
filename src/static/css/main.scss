@@ -1,18 +1,31 @@
 @import-normalize;
 
-html {
-  scroll-behavior: smooth;
+// Mirror COLORS / FONTS in src/components/Site/tokens.js.
+$field: #205ea6;
+$on-field: #fffcf0;
+$ground: #fffcf0;
+$ink: #100f0f;
+$accent: #205ea6;
+$text-font: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+
+// Mobile layout starts here; the Site components have no JS breakpoint.
+$mobile: 640px;
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 html, body {
   margin: 0;
   padding: 0;
-  background: #f3efe6;
+  background: $ground;
 }
 
 body {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  color: #16130e;
+  font-family: $text-font;
+  color: $ink;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -22,44 +35,57 @@ body {
 }
 
 a {
-  text-decoration: none;
-  color: inherit;
+  color: $accent;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  &:hover { color: $ink; }
+  &:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 }
 
-// --- Selected papers carousel (src/components/Site/PaperCarousel.js) ---
-// Only what cannot be an inline style lives here: pseudo-classes/elements and the
-// mobile media query. Geometry is inline in the component. Hex values mirror
-// COLORS in src/components/Site/tokens.js; 719px = MOBILE_BREAKPOINT (720) - 1.
+// Header and footer: text and links sit on the blue field.
+.on-field a {
+  &,
+  &:hover { color: $on-field; }
+  &:hover { text-decoration-thickness: 2px; }
+}
+
+// --- Site components (src/components/Site/) ---
+// Only what cannot be an inline style lives here: pseudo-classes/elements, and every
+// property the mobile media query overrides (an inline value would win over it).
+// The rest of the geometry is inline in the components.
+.hero-row { gap: 36px 48px; }
+.hero-text { padding-bottom: 64px; }
+.hero-portrait { flex: 0 1 400px; width: 400px; max-width: 100%; }
+.affiliation-narrow { display: none; }
+
 .paper-carousel {
   scrollbar-width: none;                   // Firefox
   &::-webkit-scrollbar { display: none; }  // Chrome / Safari
 }
 
-.paper-card {
-  box-shadow: 0 1px 3px rgba(22, 19, 14, 0.08);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  &:hover,
-  &:focus-visible {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(22, 19, 14, 0.14);
-  }
-  &:focus-visible { outline: 2px solid #a8724c; outline-offset: -2px; }
-}
+// The strip clips whatever leaves its box, so the focus ring is drawn inside the card.
+.paper-card:focus-visible { outline: 2px solid $accent; outline-offset: -2px; }
+
+.paper-carousel-arrows { display: flex; gap: 8px; }
 
 .paper-carousel-arrow {
-  background: #f3efe6;
+  background: transparent;
+  color: $accent;
   cursor: pointer;
-  transition: background 0.15s ease, opacity 0.15s ease;
-  &:hover:not(:disabled) { background: #ebe6d8; }
-  &:focus-visible { outline: 2px solid #a8724c; outline-offset: 2px; }
+  &:hover:not(:disabled) { background: $accent; color: $on-field; }
+  &:focus-visible { outline: 2px solid $accent; outline-offset: 2px; }
   &:disabled { opacity: 0.35; cursor: default; }
 }
 
-@media (max-width: 719px) {
-  .paper-carousel-arrow { display: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .paper-card,
-  .paper-carousel-arrow { transition: none; }
+@media (max-width: $mobile) {
+  .affiliation-wide { display: none; }
+  .hero-row { gap: 26px 20px; }
+  .hero-text { padding-bottom: 0; }
+  .affiliation-narrow { display: block; flex: 1 1 0; min-width: 0; padding-bottom: 22px; }
+  .hero-portrait { flex: 0 0 150px; width: 150px; }
+  // Swipe instead of buttons; the strip bleeds to the right edge so the next card shows.
+  .paper-carousel { margin-right: -5vw; padding-right: 5vw; }
+  .paper-carousel-arrows { display: none; }
+  .tap-targets a { display: inline-flex; align-items: center; min-height: 44px; }
 }

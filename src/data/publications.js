@@ -30,6 +30,7 @@ const publications = {
       ],
       title: 'Inferring Arithmetic Skill from Speed and Accuracy',
       venue: 'Proceedings of the Annual Meeting of the Cognitive Science Society, 48',
+      venueShort: 'CogSci',
       selected: 2,
       note: '* Equal contribution.',
       links: {

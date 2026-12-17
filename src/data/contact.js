@@ -5,26 +5,27 @@ import { faBluesky } from '@fortawesome/free-brands-svg-icons/faBluesky';
 // See https://fontawesome.com/icons?d=gallery&s=brands,regular&m=free
 // to add other icons.
 
+// In the order the footer lists them. The email shows its address, the others their label.
 const data = [
-  {
-    link: 'https://github.com/mariusmercier/',
-    label: 'Github',
-    icon: faGithub,
-  },
-  {
-    link: 'https://www.linkedin.com/in/marius-m-b06775163/',
-    label: 'LinkedIn',
-    icon: faLinkedinIn,
-  },
   {
     link: 'mailto:mariusmercier1@gmail.com',
     label: 'Email',
     icon: faEnvelope,
   },
   {
+    link: 'https://github.com/mariusmercier/',
+    label: 'GitHub',
+    icon: faGithub,
+  },
+  {
     link: 'https://bsky.app/profile/mariusmercier.bsky.social',
-    label: 'BlueSky',
+    label: 'Bluesky',
     icon: faBluesky,
+  },
+  {
+    link: 'https://www.linkedin.com/in/marius-m-b06775163/',
+    label: 'LinkedIn',
+    icon: faLinkedinIn,
   },
 ];
 

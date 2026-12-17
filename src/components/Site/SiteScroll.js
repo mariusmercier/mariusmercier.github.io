@@ -1,180 +1,281 @@
 'use client';
 
-import React, {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import React, { useEffect, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 
 import publications from '../../data/publications';
 import contacts from '../../data/contact';
 import { event as gaEvent } from '../../../lib/gtag';
+import parseAbout from '../../../lib/parseAbout';
 import PaperCarousel from './PaperCarousel';
+import Venue from './Venue';
 import { COLORS, FONTS } from './tokens';
 
-const SECTIONS = [
-  ['top', '00', 'Index'],
-  ['about', '01', 'About'],
-  ['publications', '02', 'Publications'],
-  ['cv', '03', 'CV'],
-  ['contact', '04', 'Contact'],
+const CV_PDF = '/cv/cv.pdf';
+const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' };
+
+// One list, working papers first. Module scope so the carousel's memoised cards stay
+// stable across re-renders; the carousel picks and orders entries by their `selected` field.
+const PAPERS = [
+  ...publications.workingPapers.map((p) => ({ ...p, key: `wp-${p.n}`, workingPaper: true })),
+  ...publications.peerReviewed.map((p) => ({ ...p, key: `pub-${p.n}` })),
 ];
 
-const MOBILE_BREAKPOINT = 720;
-const NAV_OFFSET_DESKTOP = 64;
-const NAV_OFFSET_MOBILE = 52;
+const LINK_LABELS = { esm: 'supplement' };
 
-const NAV_BUTTON_RESET = {
-  background: 'transparent',
-  border: 'none',
-  padding: 0,
-  textAlign: 'left',
-  font: 'inherit',
-  color: 'inherit',
+const WRAP = { maxWidth: 1184, margin: '0 auto' };
+const DISPLAY = { fontFamily: FONTS.display, fontOpticalSizing: 'auto', fontWeight: 500 };
+// The section titles (Publications, Background, Get in touch) are bold; the name and the
+// years stay at the regular display weight.
+const TITLE_WEIGHT = 600;
+const SECTION_TITLE = {
+  ...DISPLAY,
+  fontWeight: TITLE_WEIGHT,
+  margin: 0,
+  fontSize: 'clamp(44px, 5.4vw, 68px)',
+  lineHeight: 1,
+  letterSpacing: '-0.01em',
+  color: COLORS.accent,
 };
+const PUB_LINE = { margin: 0, fontSize: 16, lineHeight: 1.45 };
+// Breathing room above a section reached through the navigation or a route.
+const SCROLL_MARGIN = 32;
 
-function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(false);
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-    check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
-  }, []);
-  return isMobile;
-}
+const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 
-function scrollToSection(id, isMobile) {
-  if (typeof window === 'undefined') return;
-  const target = document.querySelector(`[data-sec="${id}"]`);
-  if (!target) return;
-  const offset = isMobile ? NAV_OFFSET_MOBILE : NAV_OFFSET_DESKTOP;
-  const top = target.getBoundingClientRect().top + window.scrollY - offset;
-  window.scrollTo({ top, behavior: 'smooth' });
-}
+// '2026-12-17' -> '17 December 2026'
+const formatDate = (isoDate) => DATE_FORMAT.format(new Date(`${isoDate}T00:00:00Z`));
 
-function stripWrappingParagraph(children) {
-  if (Array.isArray(children) && children.length === 1) {
-    const only = children[0];
-    if (only && only.props && only.type === 'p') return only.props.children;
-  }
-  return children;
-}
-
-function displayForContact(entry) {
-  const { link, label } = entry;
-  if (label === 'Email') return link.replace('mailto:', '');
-  // Strip protocol + trailing slash for display
-  return link.replace(/^https?:\/\//, '').replace(/\/$/, '');
-}
-
-function labelKey(label) {
-  if (label === 'BlueSky') return 'bluesky';
-  return label.toLowerCase();
-}
-
-const ACTION_LABELS = {
-  pdf: 'pdf',
-  esm: 'esm',
-  code: 'code',
-  doi: 'doi',
-  preprint: 'preprint',
-  poster: 'poster',
-};
-
-// Module scope so the carousel's memoised card list stays stable across re-renders.
-// The carousel picks and orders entries by their `selected` field.
-const ALL_PAPERS = [...publications.peerReviewed, ...publications.workingPapers];
-
-const Kicker = ({ children }) => (
-  <div
-    style={{
-      fontFamily: FONTS.mono,
-      fontSize: 11,
-      letterSpacing: '0.14em',
-      textTransform: 'uppercase',
-      color: COLORS.muted,
-      marginBottom: 14,
-      paddingTop: 20,
-    }}
+const CvLink = ({ children }) => (
+  <a
+    href={CV_PDF}
+    {...NEW_TAB}
+    onClick={() => gaEvent({
+      action: 'cv_download',
+      category: 'cv',
+      label: 'cv.pdf',
+    })}
   >
     {children}
-  </div>
+  </a>
 );
 
-Kicker.propTypes = { children: PropTypes.node.isRequired };
+CvLink.propTypes = { children: PropTypes.node.isRequired };
 
-const Chip = ({ children }) => (
-  <span
-    style={{
-      padding: '4px 10px',
-      border: `0.5px solid ${COLORS.line}`,
-      background: COLORS.panel,
-      color: COLORS.ink,
-      letterSpacing: '0.02em',
-    }}
-  >
-    {children}
-  </span>
+const MarkdownLink = ({ href, children }) => {
+  if (href === CV_PDF) return <CvLink>{children}</CvLink>;
+  const samePage = href && (href.startsWith('/') || href.startsWith('#'));
+  if (samePage) return <a href={href}>{children}</a>;
+  return (
+    <a
+      href={href}
+      {...NEW_TAB}
+      onClick={() => gaEvent({
+        action: 'outbound_click',
+        category: 'about_markdown',
+        label: href,
+      })}
+    >
+      {children}
+    </a>
+  );
+};
+
+MarkdownLink.propTypes = {
+  href: PropTypes.string,
+  children: PropTypes.node,
+};
+
+MarkdownLink.defaultProps = { href: undefined, children: null };
+
+const MarkdownParagraph = ({ children }) => <p style={{ margin: 0 }}>{children}</p>;
+
+MarkdownParagraph.propTypes = { children: PropTypes.node };
+
+MarkdownParagraph.defaultProps = { children: null };
+
+const MARKDOWN_COMPONENTS = { a: MarkdownLink, p: MarkdownParagraph };
+
+// Paragraphs come out without margins: the parent spaces them with `gap`.
+const Prose = ({ children }) => (
+  <ReactMarkdown components={MARKDOWN_COMPONENTS}>{children}</ReactMarkdown>
 );
 
-Chip.propTypes = { children: PropTypes.node.isRequired };
+Prose.propTypes = { children: PropTypes.string.isRequired };
 
-const Grp = ({ label }) => (
-  <div
+const Header = () => (
+  <header
+    className="on-field"
     style={{
-      fontFamily: FONTS.mono,
-      fontSize: 10.5,
-      letterSpacing: '0.1em',
-      textTransform: 'uppercase',
-      color: COLORS.muted,
-      marginTop: 28,
-      marginBottom: 8,
+      background: COLORS.field,
+      color: COLORS.onField,
+      padding: '28px 5vw 0',
+      overflow: 'hidden',
     }}
   >
-    {label}
-  </div>
-);
-
-Grp.propTypes = { label: PropTypes.string.isRequired };
-
-const SectionHeader = ({
-  id,
-  n,
-  title,
-}) => (
-  <div
-    data-sec={id}
-    style={{
-      marginBottom: 28,
-      paddingTop: 64,
-      borderTop: `0.5px solid ${COLORS.line}`,
-    }}
-  >
-    <Kicker>§ {n} —</Kicker>
-    <h2
+    <div
       style={{
-        fontFamily: FONTS.serif,
-        fontSize: 'clamp(30px, 6vw, 40px)',
-        fontWeight: 400,
-        letterSpacing: '-0.02em',
-        margin: 0,
-        lineHeight: 1.05,
+        ...WRAP,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 'clamp(28px, 4.4vw, 56px)',
       }}
     >
-      {title}
-    </h2>
-  </div>
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '8px 28px',
+          fontSize: 16,
+        }}
+      >
+        <span className="affiliation-wide">
+          Institut Jean Nicod, École normale supérieure, Paris
+        </span>
+        <nav className="tap-targets" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 28px' }}>
+          <a href="#research">Research</a>
+          <a href="#publications">Publications</a>
+          <CvLink>CV</CvLink>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
+      {/* Gaps, the portrait size and the narrow affiliation switch at 640px: see main.scss. */}
+      <div
+        className="hero-row"
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+        }}
+      >
+        <div
+          className="hero-text"
+          style={{
+            flex: '999 1 480px',
+            minWidth: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 'clamp(22px, 2.4vw, 30px)',
+          }}
+        >
+          <h1
+            style={{
+              ...DISPLAY,
+              margin: 0,
+              fontSize: 'clamp(80px, 14vw, 184px)',
+              lineHeight: 0.84,
+              letterSpacing: '-0.02em',
+            }}
+          >
+            Marius<br />Mercier
+          </h1>
+          <p
+            style={{
+              margin: 0,
+              maxWidth: 560,
+              fontSize: 'clamp(20px, 1.9vw, 24px)',
+              lineHeight: 1.32,
+              fontWeight: 500,
+              textWrap: 'balance',
+            }}
+          >
+            PhD student in social cognition, studying how people infer others’ beliefs,
+            skills and knowledge from limited information.
+          </p>
+        </div>
+        <p className="affiliation-narrow" style={{ margin: 0, fontSize: 15, lineHeight: 1.4 }}>
+          Institut Jean Nicod,<br />École normale supérieure,<br />Paris
+        </p>
+        {/* Screen blending makes the dark areas of the photo take the field colour. */}
+        <img
+          className="hero-portrait"
+          src="/images/me.jpg"
+          alt="Portrait of Marius Mercier"
+          width={400}
+          height={400}
+          style={{
+            height: 'auto',
+            aspectRatio: '1 / 1',
+            objectFit: 'cover',
+            display: 'block',
+            filter: 'grayscale(1) contrast(1.2) brightness(1.05)',
+            mixBlendMode: 'screen',
+          }}
+        />
+      </div>
+    </div>
+  </header>
 );
 
-SectionHeader.propTypes = {
-  id: PropTypes.string.isRequired,
-  n: PropTypes.string.isRequired,
+const Research = ({ intro, blocks }) => (
+  <section
+    id="research"
+    aria-label="Research"
+    style={{
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 'clamp(36px, 4.4vw, 56px)',
+      scrollMarginTop: SCROLL_MARGIN,
+    }}
+  >
+    <div
+      style={{
+        maxWidth: 780,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '0.8em',
+        fontSize: 'clamp(19px, 1.75vw, 22px)',
+        lineHeight: 1.48,
+      }}
+    >
+      <Prose>{intro}</Prose>
+    </div>
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))',
+        gap: '36px 48px',
+      }}
+    >
+      {blocks.map(({ title, body }) => (
+        <div key={title} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <h2
+            style={{
+              margin: 0,
+              fontSize: 28,
+              lineHeight: 1.15,
+              fontWeight: 700,
+              letterSpacing: '-0.015em',
+              color: COLORS.accent,
+              textWrap: 'balance',
+            }}
+          >
+            {title}
+          </h2>
+          <Prose>{body}</Prose>
+        </div>
+      ))}
+    </div>
+  </section>
+);
+
+const sectionShape = PropTypes.shape({
   title: PropTypes.string.isRequired,
+  body: PropTypes.string.isRequired,
+});
+
+Research.propTypes = {
+  intro: PropTypes.string.isRequired,
+  blocks: PropTypes.arrayOf(sectionShape).isRequired,
 };
 
 const AuthorsList = ({ authors }) => (
@@ -182,10 +283,8 @@ const AuthorsList = ({ authors }) => (
     {authors.map((a, i) => (
       // eslint-disable-next-line react/no-array-index-key
       <React.Fragment key={i}>
-        <span style={a.bold ? { color: COLORS.ink, fontWeight: 500 } : undefined}>
-          {a.name}
-          {a.mark ? <sup>{a.mark}</sup> : null}
-        </span>
+        {a.bold ? <b style={{ fontWeight: 600 }}>{a.name}</b> : a.name}
+        {a.mark}
         {i < authors.length - 1 ? ', ' : ''}
       </React.Fragment>
     ))}
@@ -200,482 +299,101 @@ AuthorsList.propTypes = {
   })).isRequired,
 };
 
-const ContactLine = ({ label, href, display }) => {
-  const content = (
-    <>
-      <span style={{ color: COLORS.marker }}>→</span> {display}
-    </>
-  );
-  return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: '80px 1fr',
-        gap: 14,
-        alignItems: 'baseline',
-        padding: '2px 0',
-      }}
-    >
-      <span style={{ color: COLORS.muted }}>{label}</span>
-      {href ? (
-        <a
-          href={href}
-          target={href.startsWith('mailto:') ? undefined : '_blank'}
-          rel={href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
-          onClick={() => gaEvent({
-            action: href.startsWith('mailto:') ? 'email_click' : 'contact_link_click',
-            category: 'contact',
-            label,
-          })}
-          style={{ color: COLORS.ink, wordBreak: 'break-word' }}
-        >
-          {content}
-        </a>
-      ) : (
-        <span style={{ color: COLORS.ink, wordBreak: 'break-word' }}>{content}</span>
-      )}
-    </div>
-  );
-};
-
-ContactLine.propTypes = {
-  label: PropTypes.string.isRequired,
-  href: PropTypes.string,
-  display: PropTypes.string.isRequired,
-};
-
-ContactLine.defaultProps = { href: null };
-
-const TopNav = ({
-  onJump,
-  isMobile,
-  open,
-  setOpen,
-  anchor,
-}) => (
-  <div
-    style={{
-      borderBottom: `0.5px solid ${COLORS.line}`,
-      background: COLORS.bg,
-      position: 'sticky',
-      top: 0,
-      zIndex: 10,
-    }}
-  >
-    <div
-      style={{
-        maxWidth: 1080,
-        margin: '0 auto',
-        padding: isMobile ? '14px 20px' : '16px 56px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        fontFamily: FONTS.mono,
-        fontSize: 12,
-      }}
-    >
-      <div
-        onClick={() => onJump('top')}
-        style={{ cursor: 'pointer', letterSpacing: '0.02em' }}
-      >
-        <span style={{ color: COLORS.marker }}>→</span> marius.mercier
-        {!isMobile && <span style={{ color: COLORS.muted }}> / ens-psl</span>}
-      </div>
-      {isMobile ? (
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          style={{
-            background: 'transparent',
-            border: `0.5px solid ${COLORS.line}`,
-            padding: '4px 10px',
-            fontFamily: FONTS.mono,
-            fontSize: 11,
-            color: COLORS.ink,
-            cursor: 'pointer',
-            letterSpacing: '0.04em',
-          }}
-        >
-          {open ? '× close' : '☰ menu'}
-        </button>
-      ) : (
-        <div style={{ color: COLORS.muted, letterSpacing: '0.04em' }}>
-          computational social cognition · paris · v.2026
-        </div>
-      )}
-    </div>
-    {isMobile && open && (
-      <div
-        style={{
-          borderTop: `0.5px solid ${COLORS.line}`,
-          background: COLORS.bg,
-          padding: '8px 20px 14px',
-        }}
-      >
-        {SECTIONS.map(([k, n, v]) => (
-          <button
-            type="button"
-            key={k}
-            onClick={() => onJump(k)}
-            style={{
-              ...NAV_BUTTON_RESET,
-              display: 'grid',
-              gridTemplateColumns: '32px 1fr',
-              alignItems: 'center',
-              padding: '10px 0',
-              width: '100%',
-              fontFamily: FONTS.mono,
-              fontSize: 13,
-              color: anchor === k ? COLORS.ink : COLORS.muted,
-              cursor: 'pointer',
-            }}
-          >
-            <span style={{ color: COLORS.muted }}>{n}</span>
-            <span>{v}</span>
-          </button>
-        ))}
-      </div>
-    )}
-  </div>
-);
-
-TopNav.propTypes = {
-  onJump: PropTypes.func.isRequired,
-  isMobile: PropTypes.bool.isRequired,
-  open: PropTypes.bool.isRequired,
-  setOpen: PropTypes.func.isRequired,
-  anchor: PropTypes.string.isRequired,
-};
-
-const Sidebar = ({ anchor, onJump, lastUpdated }) => (
-  <div style={{ position: 'sticky', top: 88, alignSelf: 'start' }}>
-    <div
-      style={{
-        width: 160,
-        height: 180,
-        marginBottom: 24,
-        border: `0.5px solid ${COLORS.line}`,
-        overflow: 'hidden',
-        background: COLORS.panel,
-      }}
-    >
-      <img
-        src="/images/me.jpg"
-        alt="Marius Mercier"
-        style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          display: 'block',
-          filter: 'saturate(0.9)',
-        }}
-      />
-    </div>
-    <div
-      style={{
-        fontFamily: FONTS.mono,
-        fontSize: 10,
-        letterSpacing: '0.12em',
-        textTransform: 'uppercase',
-        color: COLORS.muted,
-        marginBottom: 16,
-      }}
-    >
-      Sections
-    </div>
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
-      {SECTIONS.map(([k, n, v]) => {
-        const active = anchor === k;
-        return (
-          <button
-            type="button"
-            key={k}
-            onClick={() => onJump(k)}
-            style={{
-              ...NAV_BUTTON_RESET,
-              display: 'grid',
-              gridTemplateColumns: '32px 1fr',
-              alignItems: 'center',
-              padding: '9px 0',
-              width: '100%',
-              fontFamily: FONTS.mono,
-              fontSize: 12,
-              color: active ? COLORS.ink : COLORS.muted,
-              cursor: 'pointer',
-              borderLeft: active ? `2px solid ${COLORS.marker}` : '2px solid transparent',
-              paddingLeft: 12,
-              transition: 'color .12s, border-color .12s',
-            }}
-          >
-            <span style={{ color: COLORS.muted }}>{n}</span>
-            <span style={{ letterSpacing: '0.02em' }}>{v}</span>
-          </button>
-        );
-      })}
-    </div>
-    <div
-      style={{
-        marginTop: 40,
-        paddingTop: 20,
-        borderTop: `0.5px solid ${COLORS.line}`,
-        fontFamily: FONTS.mono,
-        fontSize: 10.5,
-        color: COLORS.muted,
-        lineHeight: 1.7,
-        letterSpacing: '0.02em',
-      }}
-    >
-      last updated<br />
-      <span style={{ color: COLORS.ink }}>{lastUpdated}</span>
-    </div>
-  </div>
-);
-
-Sidebar.propTypes = {
-  anchor: PropTypes.string.isRequired,
-  onJump: PropTypes.func.isRequired,
-  lastUpdated: PropTypes.string.isRequired,
-};
-
-const Intro = ({ isMobile }) => (
-  <div data-sec="top" style={{ paddingTop: isMobile ? 20 : 32, paddingBottom: 24 }}>
-    <div
-      style={{
-        fontFamily: FONTS.mono,
-        fontSize: 11,
-        letterSpacing: '0.14em',
-        textTransform: 'uppercase',
-        color: COLORS.muted,
-        marginBottom: 24,
-      }}
-    >
-      §  00  —  Marius Mercier
-    </div>
-    <h1
-      style={{
-        fontFamily: FONTS.serif,
-        fontSize: 'clamp(32px, 6.5vw, 46px)',
-        fontWeight: 400,
-        letterSpacing: '-0.025em',
-        margin: 0,
-        lineHeight: 1.1,
-        textWrap: 'balance',
-      }}
-    >
-      PhD student in social cognition, studying how people infer others&rsquo; beliefs, skills and knowledge from{' '}
-      <em style={{ color: COLORS.ink, fontStyle: 'normal' }}>
-        limited information
-      </em>.
-    </h1>
-    <div
-      style={{
-        marginTop: 32,
-        display: 'flex',
-        gap: 10,
-        flexWrap: 'wrap',
-        fontFamily: FONTS.mono,
-        fontSize: 11,
-        letterSpacing: '0.04em',
-      }}
-    >
-      <Chip>Institut Nicod, ENS–PSL</Chip>
-      <Chip>Paris</Chip>
-      <Chip>Supervisor: Hugo Mercier</Chip>
-    </div>
-  </div>
-);
-
-Intro.propTypes = { isMobile: PropTypes.bool.isRequired };
-
-const markdownComponents = {
-  h1: () => null,
-  h2: ({ children }) => (
-    <h3
-      style={{
-        fontFamily: FONTS.mono,
-        fontSize: 11,
-        letterSpacing: '0.12em',
-        textTransform: 'uppercase',
-        color: COLORS.muted,
-        marginTop: 28,
-        marginBottom: 10,
-        fontWeight: 500,
-      }}
-    >
-      {children}
-    </h3>
-  ),
-  p: ({ children }) => (
-    <p style={{ marginTop: 0, marginBottom: 16 }}>{children}</p>
-  ),
-  a: ({ children, href }) => {
-    const samePage = href && (href.startsWith('/') || href.startsWith('#'));
-    const isCitation = href && /^#(pub|wp)-\d+$/.test(href);
-    if (isCitation) {
-      return (
-        <a
-          href={href}
-          style={{
-            fontFamily: FONTS.mono,
-            fontSize: '0.85em',
-            color: COLORS.marker,
-            letterSpacing: '0.02em',
-            whiteSpace: 'nowrap',
-            cursor: 'pointer',
-          }}
-        >
-          {children}
-        </a>
-      );
-    }
-    return (
-      <a
-        href={href}
-        {...(samePage ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
-        onClick={samePage ? undefined : () => gaEvent({
-          action: 'outbound_click',
-          category: 'about_markdown',
-          label: href,
-        })}
-        style={{
-          color: COLORS.ink,
-          borderBottom: `1px dotted ${COLORS.muted}`,
-          cursor: 'pointer',
-        }}
-      >
-        {children}
-      </a>
-    );
-  },
-  strong: ({ children }) => (
-    <strong style={{ fontWeight: 600, color: COLORS.ink }}>{children}</strong>
-  ),
-  em: ({ children }) => (
-    <em style={{ fontStyle: 'italic' }}>{children}</em>
-  ),
-  hr: () => (
-    <hr
-      style={{
-        border: 'none',
-        borderTop: `0.5px solid ${COLORS.line}`,
-        margin: '28px 0',
-      }}
-    />
-  ),
-  ol: ({ children }) => (
-    <ol style={{ paddingLeft: 20, marginBottom: 16 }}>
-      {stripWrappingParagraph(children)}
-    </ol>
-  ),
-  li: ({ children }) => (
-    <li style={{ marginBottom: 6 }}>{children}</li>
-  ),
-};
-
-const About = ({ aboutMarkdown }) => (
-  <>
-    <SectionHeader id="about" n="01" title="About" />
-    <div style={{ fontSize: 15.5, lineHeight: 1.75 }}>
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        components={markdownComponents}
-      >
-        {aboutMarkdown}
-      </ReactMarkdown>
-    </div>
-  </>
-);
-
-About.propTypes = {
-  aboutMarkdown: PropTypes.string.isRequired,
-};
-
-const PubRow = ({ entry, id }) => {
+// Year, then title / authors / venue, then links: one row on a wide screen, stacked on a
+// narrow one (the three parts wrap).
+const PubRow = ({ entry }) => {
   const {
-    n,
     year,
     authors,
     title,
-    venue,
     note,
     links,
   } = entry;
   const actions = Object.entries(links || {}).filter(([, href]) => href);
   return (
-    <div
-      {...(id ? { id } : {})}
+    <article
       style={{
-        display: 'grid',
-        gridTemplateColumns: '36px 1fr',
-        gap: 16,
-        padding: '18px 0',
-        borderTop: `0.5px dashed ${COLORS.line}`,
+        display: 'flex',
+        flexWrap: 'wrap',
         alignItems: 'baseline',
-        scrollMarginTop: 80,
+        gap: '6px 32px',
+        padding: '22px 0',
+        borderTop: `1px solid ${COLORS.rule}`,
       }}
     >
-      <div style={{ fontFamily: FONTS.mono, fontSize: 11, color: COLORS.muted }}>
-        [{n}]
+      <span
+        style={{
+          ...DISPLAY,
+          flex: '0 0 76px',
+          fontSize: 28,
+          lineHeight: 1,
+          color: COLORS.accent,
+          fontVariantNumeric: 'lining-nums',
+        }}
+      >
+        {year}
+      </span>
+      <div
+        style={{
+          flex: '999 1 420px',
+          minWidth: 0,
+          maxWidth: 720,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 4,
+        }}
+      >
+        <h3
+          style={{
+            margin: 0,
+            fontSize: 19,
+            lineHeight: 1.3,
+            fontWeight: 600,
+          }}
+        >
+          {title}
+        </h3>
+        <p style={PUB_LINE}>
+          <AuthorsList authors={authors} />
+          {note ? ` ${note}` : null}
+        </p>
+        <p style={PUB_LINE}>
+          <Venue paper={entry} />
+        </p>
       </div>
-      <div>
-        <div style={{ fontSize: 14.5, lineHeight: 1.55, marginBottom: 6 }}>
-          <span style={{ color: COLORS.muted }}>
-            <AuthorsList authors={authors} />
-          </span>{' '}
-          <span style={{ color: COLORS.muted }}>({year}) </span>
-          <span style={{ color: COLORS.ink }}>{title}</span>
-          <span style={{ color: COLORS.muted, fontStyle: 'italic' }}>. {venue}.</span>
+      {actions.length > 0 && (
+        <div
+          className="tap-targets"
+          style={{
+            flex: '1 1 200px',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '2px 16px',
+            fontSize: 16,
+          }}
+        >
+          {actions.map(([key, href]) => (
+            <a
+              key={key}
+              href={href}
+              {...NEW_TAB}
+              onClick={() => gaEvent({
+                action: 'publication_link_click',
+                category: 'publication',
+                label: `${title} — ${key}`,
+              })}
+            >
+              {LINK_LABELS[key] || key}
+            </a>
+          ))}
         </div>
-        {note && (
-          <div
-            style={{
-              fontFamily: FONTS.mono,
-              fontSize: 10.5,
-              color: COLORS.muted,
-              marginBottom: 6,
-              letterSpacing: '0.02em',
-            }}
-          >
-            {note}
-          </div>
-        )}
-        {actions.length > 0 && (
-          <div
-            style={{
-              display: 'flex',
-              gap: 14,
-              flexWrap: 'wrap',
-              fontFamily: FONTS.mono,
-              fontSize: 11,
-              color: COLORS.marker,
-            }}
-          >
-            {actions.map(([key, href]) => (
-              <a
-                key={key}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => gaEvent({
-                  action: 'publication_link_click',
-                  category: 'publication',
-                  label: `${title} — ${key}`,
-                })}
-                style={{ color: COLORS.marker, cursor: 'pointer' }}
-              >
-                → {ACTION_LABELS[key] || key}
-              </a>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+      )}
+    </article>
   );
 };
 
 PubRow.propTypes = {
   entry: PropTypes.shape({
-    n: PropTypes.number.isRequired,
     year: PropTypes.string.isRequired,
     authors: PropTypes.arrayOf(PropTypes.shape({
       name: PropTypes.string.isRequired,
@@ -684,196 +402,184 @@ PubRow.propTypes = {
     })).isRequired,
     title: PropTypes.string.isRequired,
     venue: PropTypes.string.isRequired,
+    workingPaper: PropTypes.bool,
     note: PropTypes.string,
     links: PropTypes.objectOf(PropTypes.string),
   }).isRequired,
-  id: PropTypes.string,
 };
 
-PubRow.defaultProps = { id: undefined };
-
 const Publications = () => (
-  <>
-    <SectionHeader id="publications" n="02" title="Publications" />
-    <Grp label="Selected papers" />
-    <PaperCarousel papers={ALL_PAPERS} />
-    <Grp label="Peer-reviewed articles" />
-    {publications.peerReviewed.map((p) => (
-      <PubRow key={`pr-${p.n}`} id={`pub-${p.n}`} entry={p} />
-    ))}
-    <Grp label="Working papers" />
-    {publications.workingPapers.map((p) => (
-      <PubRow key={`wp-${p.n}`} id={`wp-${p.n}`} entry={p} />
-    ))}
-  </>
+  <section
+    id="publications"
+    style={{
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 24,
+      scrollMarginTop: SCROLL_MARGIN,
+    }}
+  >
+    <PaperCarousel papers={PAPERS} heading={<h2 style={SECTION_TITLE}>Publications</h2>} />
+    <div style={{ display: 'flex', flexDirection: 'column', marginTop: 12 }}>
+      {PAPERS.map((p) => <PubRow key={p.key} entry={p} />)}
+    </div>
+  </section>
 );
 
-const CV = ({ isMobile }) => (
-  <>
-    <SectionHeader id="cv" n="03" title="Curriculum Vitae" />
+const Background = ({ title, body }) => (
+  <section
+    id="background"
+    style={{
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 24,
+      scrollMarginTop: SCROLL_MARGIN,
+    }}
+  >
+    <h2 style={SECTION_TITLE}>{title}</h2>
+    {/* One paragraph per column. */}
     <div
       style={{
-        border: `0.5px solid ${COLORS.line}`,
-        background: COLORS.panel,
-        padding: 2,
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(380px, 100%), 1fr))',
+        gap: '20px 48px',
       }}
     >
-      <iframe
-        title="Marius Mercier CV"
-        src="/cv/cv.pdf"
-        width="100%"
-        height={isMobile ? 620 : 880}
-        style={{ border: 0, display: 'block', background: COLORS.bg }}
-      >
-        Your browser does not support embedded PDFs.
-      </iframe>
+      <Prose>{body}</Prose>
     </div>
-    <div style={{ marginTop: 18 }}>
-      <a
-        href="/cv/cv.pdf"
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={() => gaEvent({
-          action: 'cv_download',
-          category: 'cv',
-          label: 'cv.pdf',
-        })}
-        style={{
-          fontFamily: FONTS.mono,
-          fontSize: 12,
-          color: COLORS.marker,
-          cursor: 'pointer',
-          letterSpacing: '0.04em',
-        }}
-      >
-        → download full cv (pdf)
-      </a>
-    </div>
-  </>
+  </section>
 );
 
-CV.propTypes = { isMobile: PropTypes.bool.isRequired };
+Background.propTypes = {
+  title: PropTypes.string.isRequired,
+  body: PropTypes.string.isRequired,
+};
 
-const Contact = () => {
-  // Order: email first (preferred), then the rest.
-  const email = contacts.find((c) => c.label === 'Email');
-  const others = contacts.filter((c) => c.label !== 'Email');
+const ContactLink = ({ entry }) => {
+  const { link, label } = entry;
+  const isEmail = link.startsWith('mailto:');
   return (
-    <>
-      <SectionHeader id="contact" n="04" title="Contact" />
-      <div style={{ fontFamily: FONTS.mono, fontSize: 13, lineHeight: 1.9 }}>
-        {email && (
-          <ContactLine
-            label="email"
-            href={email.link}
-            display={displayForContact(email)}
-          />
-        )}
-        {others.map((c) => (
-          <ContactLine
-            key={c.label}
-            label={labelKey(c.label)}
-            href={c.link}
-            display={displayForContact(c)}
-          />
-        ))}
-      </div>
-      <p
-        style={{
-          marginTop: 32,
-          fontSize: 14,
-          color: COLORS.muted,
-          maxWidth: 480,
-        }}
-      >
-        Feel free to get in touch. Happy to hear about potential collaborations.
-      </p>
-    </>
+    <a
+      href={link}
+      {...(isEmail ? {} : NEW_TAB)}
+      onClick={() => gaEvent({
+        action: isEmail ? 'email_click' : 'contact_link_click',
+        category: 'contact',
+        label: label.toLowerCase(),
+      })}
+    >
+      {isEmail ? link.replace('mailto:', '') : label}
+    </a>
   );
 };
 
+ContactLink.propTypes = {
+  entry: PropTypes.shape({
+    link: PropTypes.string.isRequired,
+    label: PropTypes.string.isRequired,
+  }).isRequired,
+};
+
+const Footer = ({ lastUpdated }) => (
+  <footer
+    id="contact"
+    className="on-field"
+    style={{
+      background: COLORS.field,
+      color: COLORS.onField,
+      padding: 'clamp(48px, 5.6vw, 72px) 5vw clamp(40px, 4.4vw, 56px)',
+    }}
+  >
+    <div
+      style={{
+        ...WRAP,
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'flex-end',
+        justifyContent: 'space-between',
+        gap: '28px 48px',
+      }}
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <h2
+          style={{
+            ...DISPLAY,
+            fontWeight: TITLE_WEIGHT,
+            margin: 0,
+            fontSize: 'clamp(52px, 7vw, 92px)',
+            lineHeight: 0.92,
+            letterSpacing: '-0.015em',
+          }}
+        >
+          Get in touch
+        </h2>
+        <p style={{ margin: 0, maxWidth: 460, fontSize: 19 }}>
+          Happy to hear about potential collaborations.
+        </p>
+      </div>
+      <div
+        className="tap-targets"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-start',
+          gap: 6,
+          fontSize: 19,
+        }}
+      >
+        {contacts.map((c) => <ContactLink key={c.label} entry={c} />)}
+        {lastUpdated && (
+          <span style={{ marginTop: 18, fontSize: 15 }}>
+            Last updated <time dateTime={lastUpdated}>{formatDate(lastUpdated)}</time>
+          </span>
+        )}
+      </div>
+    </div>
+  </footer>
+);
+
+Footer.propTypes = { lastUpdated: PropTypes.string.isRequired };
+
+// The whole single-page site. Every route mounts it; `initialAnchor` is the id of the
+// section a route opens on ('publications', 'background', 'contact'), 'top' for the home page.
 const SiteScroll = ({ aboutMarkdown, lastUpdated, initialAnchor }) => {
-  const isMobile = useIsMobile();
-  const [anchor, setAnchor] = useState('top');
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const didInitialScroll = useRef(false);
-
-  const jump = useCallback((id) => {
-    scrollToSection(id, isMobile);
-    setMobileNavOpen(false);
-  }, [isMobile]);
+  const about = useMemo(() => parseAbout(aboutMarkdown), [aboutMarkdown]);
 
   useEffect(() => {
-    if (didInitialScroll.current) return;
-    didInitialScroll.current = true;
-    if (initialAnchor && initialAnchor !== 'top') {
-      // Run after layout so offsetTop is stable.
-      setTimeout(() => {
-        const target = document.querySelector(`[data-sec="${initialAnchor}"]`);
-        if (!target) return;
-        const offset = window.innerWidth < MOBILE_BREAKPOINT
-          ? NAV_OFFSET_MOBILE
-          : NAV_OFFSET_DESKTOP;
-        const top = target.getBoundingClientRect().top + window.scrollY - offset;
-        window.scrollTo({ top, behavior: 'auto' });
-      }, 30);
-    }
+    // A hash in the URL wins: the browser has already scrolled to it.
+    if (initialAnchor === 'top' || window.location.hash) return;
+    const target = document.getElementById(initialAnchor);
+    // 'instant': the page should open on the section, not glide to it (html scrolls smoothly).
+    if (target) target.scrollIntoView({ behavior: 'instant' });
   }, [initialAnchor]);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY + 140;
-      let cur = 'top';
-      SECTIONS.forEach(([id]) => {
-        const el = document.querySelector(`[data-sec="${id}"]`);
-        if (el && el.getBoundingClientRect().top + window.scrollY <= y) cur = id;
-      });
-      setAnchor(cur);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   return (
     <div
       style={{
-        background: COLORS.bg,
+        background: COLORS.ground,
         color: COLORS.ink,
-        fontFamily: FONTS.body,
-        fontSize: isMobile ? 15 : 14.5,
-        lineHeight: 1.65,
-        letterSpacing: '-0.003em',
-        minHeight: '100vh',
+        fontFamily: FONTS.text,
+        fontSize: 17,
+        lineHeight: 1.55,
       }}
     >
-      <TopNav
-        onJump={jump}
-        isMobile={isMobile}
-        open={mobileNavOpen}
-        setOpen={setMobileNavOpen}
-        anchor={anchor}
-      />
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: isMobile ? '1fr' : '220px 1fr',
-          maxWidth: 1080,
-          margin: '0 auto',
-          gap: isMobile ? 0 : 80,
-          padding: isMobile ? '24px 24px 80px' : '56px 56px 120px',
-        }}
-      >
-        {!isMobile && <Sidebar anchor={anchor} onJump={jump} lastUpdated={lastUpdated} />}
-        {/* minWidth: 0 stops the grid column growing to fit wide content (the papers carousel). */}
-        <div style={{ maxWidth: isMobile ? '100%' : 640, width: '100%', minWidth: 0 }}>
-          <Intro isMobile={isMobile} />
-          <About aboutMarkdown={aboutMarkdown} />
+      <Header />
+      <main style={{ padding: 'clamp(52px, 7vw, 88px) 5vw clamp(60px, 7.5vw, 96px)' }}>
+        <div
+          style={{
+            ...WRAP,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 'clamp(64px, 8vw, 104px)',
+          }}
+        >
+          <Research intro={about.intro} blocks={about.blocks} />
           <Publications />
-          <CV isMobile={isMobile} />
-          <Contact />
+          {about.background && (
+            <Background title={about.background.title} body={about.background.body} />
+          )}
         </div>
-      </div>
+      </main>
+      <Footer lastUpdated={lastUpdated} />
     </div>
   );
 };

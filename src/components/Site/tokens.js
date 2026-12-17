@@ -1,17 +1,16 @@
 // Design tokens shared by the inline-styled Site components.
-// If you change these, mirror the hex values used in src/static/css/main.scss.
+// If you change these, mirror the values in the variables at the top of src/static/css/main.scss.
 export const COLORS = {
-  bg: '#f3efe6',
-  panel: '#ebe6d8',
-  ink: '#16130e',
-  muted: '#6a6253',
-  line: '#d0c8b4',
-  accent: '#5a4a2a',
-  marker: '#a8724c',
+  field: '#205ea6', // header and footer background
+  onField: '#fffcf0', // text and links on the field
+  ground: '#fffcf0', // page background
+  ink: '#100f0f', // body text
+  accent: '#205ea6', // links, section titles, research headings, years, carousel buttons
+  rule: '#dad8ce', // 1px separators, thumbnail borders
 };
 
 export const FONTS = {
-  serif: '"Source Serif 4", "Source Serif Pro", Georgia, serif',
-  body: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif',
-  mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+  // Only for the name, the section titles and the years of the publication list.
+  display: '"Bodoni Moda", "Didot", "Bodoni MT", Georgia, serif',
+  text: '"Instrument Sans", "Helvetica Neue", Arial, sans-serif',
 };
