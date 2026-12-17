@@ -49,6 +49,60 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px 22p
 .version-select{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
 .version-select select{padding:7px 8px;max-width:100%;font-size:13px}
 body[data-model="v5"] .v4-only,body[data-model="v4"] .v5-only{display:none}
+.receiver{padding:18px 20px 14px;min-width:0}
+.receiver-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.receiver-controls{margin:12px 0}
+#rxOutcomeLegend:not([hidden]){display:flex;flex-wrap:wrap;gap:12px;font-size:12px;font-weight:600}
+#rxOutcomeLegend[hidden]{display:none}
+.receiver.split .rx-line{border-color:var(--ink)}.receiver.split .rx-dot{background:var(--ink)}
+.receiver .compnumbers .rx-group th{text-align:left;padding-top:9px;font-weight:600}
+.rx-group .dot{margin-right:6px}
+#rxScatterFrame canvas{pointer-events:none}
+.receiver-controls label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.receiver-controls select{font-size:13px;color:var(--ink);padding:5px 7px;background:#fff;border:1px solid #ccd6d2;border-radius:6px}
+.rx-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
+.receiver h3{margin:0;font-size:14px;line-height:1.35;font-weight:600}
+.rx-panels svg{display:block;width:100%;height:210px}
+.rx-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#a8491c}
+.rx-line{display:inline-block;width:24px;border-top:2.5px solid #186c66}
+.rx-method{font-size:12px;color:var(--muted);margin-top:9px}.rx-method summary{cursor:pointer;color:var(--teal);font-weight:600}
+.receiver .compnumbers th[colspan]{text-align:center}.receiver .compnumbers thead tr+tr th:first-child{text-align:right}
+@media(max-width:690px){.receiver{width:100%;order:0;padding:13px}.rx-panels{gap:6px}}
+@media(max-width:550px){.rx-panels{grid-template-columns:1fr}.rx-panels svg{height:184px}.receiver-controls{align-items:flex-start}.receiver-controls label{flex-direction:column;align-items:flex-start;gap:2px}}
+
+#rxScatter{width:100%;height:280px;display:block;margin-top:8px}
+.receiver-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;border-top:1px solid var(--edge);padding:14px 0}
+.receiver-compare>section{min-width:0}
+.rx-section-head,.rx-stat{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rx-section-head{min-height:30px;justify-content:space-between}
+.rx-stat,.receiver-compare .legend{min-height:34px;margin:0}
+.rx-stat strong{font:600 22px/1.1 var(--font);color:var(--teal);font-variant-numeric:tabular-nums}
+.rx-stat .status{white-space:normal}
+#rxMeans,#rxScatterFrame{display:block;width:100%;height:clamp(240px,27vw,350px)}
+#rxScatterFrame{position:relative}
+#rxScatterFrame svg,#rxScatterFrame canvas{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0}
+#emitterExtras{min-width:0}#emitterExtras>summary{cursor:pointer;font-size:14px;font-weight:600}
+#emitterExtras[open]>summary{margin-bottom:10px}.emitter-panels{display:grid;gap:12px}
+#emitterExtras{padding:12px 16px}
+body[data-model="v4"] #emitterExtras{padding:0;border:0;background:transparent}
+body[data-model="v4"] #emitterExtras>summary{display:none}
+@media(max-width:1000px){.receiver-compare{gap:12px}.rx-section-head select{max-width:100%}}
+@media(max-width:830px) and (min-width:691px),(max-width:580px){.receiver-compare{grid-template-columns:1fr}.receiver-compare>section+section{padding-top:12px;border-top:1px solid var(--edge)}#rxMeans,#rxScatterFrame{height:250px}}
+@media(max-width:690px){#emitterExtras{width:100%;order:1}}
+.recovery{min-width:0;padding:17px 20px 14px}
+.recovery .charthead{flex-wrap:wrap;gap:7px 12px}
+.recovery #recoveryLegend{gap:6px 18px;font-size:12px;min-height:22px;margin-top:12px}
+.recovery .linekey{width:20px;border-top-width:2.5px}
+.recovery strong{font-variant-numeric:tabular-nums;font-weight:650}
+.recovery-plot{position:relative;margin:4px 0}
+#recoveryChart{width:100%;height:clamp(240px,25vw,312px);display:block;touch-action:pan-y;cursor:crosshair;outline-offset:2px}
+#recoveryBusy:not([hidden]){display:grid;place-items:center;position:absolute;inset:0;background:#ffffffdb;pointer-events:none;color:var(--teal)}
+#recoveryRead{display:flex;flex-wrap:wrap;gap:4px 15px;align-items:baseline;min-height:31px;padding:7px 10px;background:#f3f6f5;border-radius:6px;font-size:12px;color:#41565c;font-variant-numeric:tabular-nums}
+#recoveryRead>span{white-space:nowrap}
+#recoveryTable tr.picked{background:#edf5f3}
+#recovery .compnumbers{margin-top:10px}
+#recovery .compnumbers p{max-width:85ch;line-height:1.45}
+@media(max-width:690px){.recovery{width:100%;padding:13px;order:0}#recoveryRead{font-size:11px;gap:5px 12px}.recovery #recoveryLegend{gap:5px 12px}}
 </style>
 </head>
 <body data-model="v5"><main>
@@ -57,6 +111,53 @@ body[data-model="v5"] .v4-only,body[data-model="v4"] .v5-only{display:none}
 <select id="modelVersion"><option value="v5" selected>v5 · Self-assessment only</option><option value="v4">v4 · Self-assessment and trial cue</option></select></label></header>
 <noscript><p>Open this HTML in a browser with JavaScript enabled to use the model controls.</p></noscript>
 <div class="layout"><div class="left">
+<section class="card receiver v5-only" aria-labelledby="receiverTitle">
+<div class="charthead"><h2 id="receiverTitle">How well does the receiver infer competence?</h2></div>
+<div class="receiver-controls">
+<label>Target question<select id="rxItem"></select></label>
+<label>Observed answer<select id="rxOutcome"><option value="all">All outcomes</option><option value="split" selected>Correct / Incorrect</option></select></label>
+<div id="rxOutcomeLegend" aria-label="Observed answer colors" hidden></div>
+</div>
+<div class="receiver-compare">
+<section aria-labelledby="individualTitle">
+<div class="rx-section-head"><h3 id="individualTitle">Individual estimates</h3></div>
+<div class="rx-stat" aria-live="polite"><strong id="rxCorrelation">r = …</strong><span id="receiverStatus" class="status"></span></div>
+<div id="rxScatterFrame"><canvas id="rxPoints" aria-hidden="true"></canvas><svg id="rxScatter" role="img" aria-labelledby="individualTitle rxCorrelation receiverStatus" aria-describedby="rxOutcomeLegend rxScatterNote"></svg></div>
+<p class="chartfoot" id="rxScatterNote">Each dot pairs a receiver estimate with the emitter’s true θ. The diagonal marks exact estimates.</p>
+</section>
+<section aria-labelledby="groupedTitle">
+<div class="rx-section-head"><h3 id="groupedTitle">Means by confidence</h3>
+<select id="rxMetric" aria-label="Quantity shown by confidence bin"><option value="theta">Competence θ</option><option value="score">Other-item accuracy</option></select></div>
+<div class="rx-legend legend"><span class="legenditem"><i class="rx-line"></i>Receiver prediction</span><span class="legenditem"><i class="rx-dot"></i>Simulated mean</span></div>
+<svg id="rxMeans" role="img" aria-label="Predicted and simulated means in five confidence bins"></svg>
+<p class="chartfoot" id="rxMeansNote"></p>
+</section>
+</div>
+<details class="compnumbers"><summary>Values by confidence bin</summary><div>
+<table aria-label="Receiver and emitter comparison by confidence"><thead><tr><th rowspan="2">Confidence</th><th rowspan="2">Responses</th><th colspan="2">Other-item accuracy</th><th colspan="2">True θ</th></tr>
+<tr><th>Receiver</th><th>Simulated</th><th>Receiver</th><th>Simulated</th></tr></thead><tbody id="rxValues"></tbody></table></div></details>
+</section>
+
+<section class="card recovery v5-only" aria-labelledby="recoveryTitle" id="recovery">
+<div class="charthead"><h2 id="recoveryTitle">How much does confidence help?</h2></div>
+<p class="paneldesc">Each point shows the Pearson correlation between true and estimated competence across 20,000 people, given one answer to that question.</p>
+<div id="recoveryLegend" class="legend"></div>
+<div class="recovery-plot">
+<svg id="recoveryChart" tabindex="0" role="group" aria-labelledby="recoveryTitle" aria-describedby="recoveryHelp" aria-label="Correlations by question"></svg>
+<div id="recoveryBusy" class="status" role="status">Computing correlations…</div>
+</div>
+<div id="recoveryRead" aria-live="polite"></div>
+<p class="chartfoot" id="recoveryHelp">Select a question to update the receiver plots above. Use the arrow keys to explore and Enter to select.</p>
+<details class="compnumbers"><summary>Values by question and calculation details</summary>
+<div><table aria-label="Correlations with true competence for each question"><thead id="recoveryHead"></thead><tbody id="recoveryTable"></tbody></table></div>
+<p class="chartfoot">Both receivers know the question difficulty and observe whether the answer was correct. Both use a standard normal prior and the selected trial noise ε. V5 also observes the exact confidence report. Each receiver estimates θ using the posterior mean.</p>
+<p class="chartfoot">Accuracy only uses the Bayesian update from Mercier et al. (2026, <i>Cognition</i>, §2.1.4) with the simulation settings. The paper goes on to predict answers to other questions. Here the comparison ends at competence estimation.</p>
+<p class="chartfoot">For each question, accuracy alone gives one estimate for success and one for failure. Its correlation with θ therefore equals the correlation of the binary outcome with θ. A dash indicates a constant estimate. Means use questions with a defined correlation.</p>
+<p class="chartfoot">A known bias cancels when the receiver decodes the report. The live chart interpolates posterior means between numerical integration points and uses the analytic update at r = 1.</p>
+</details>
+</section>
+
+<details class="card" id="emitterExtras"><summary>Emitter diagnostics</summary><div class="emitter-panels">
 <section class="card chartcard" aria-labelledby="charttitle">
 <div class="charthead"><h2 id="charttitle">Inferring competence from one answer</h2><span class="status" id="status" role="status">v5 · 20,000 participants</span></div>
 <p class="paneldesc">Mean accuracy on the other 14 questions, given the target answer.</p><div class="legend" aria-label="Chart legend">
@@ -85,7 +186,7 @@ body[data-model="v5"] .v4-only,body[data-model="v4"] .v5-only{display:none}
 <p class="chartfoot"><span id="calBias"></span> Points below the diagonal show overconfidence. Larger dots contain more responses.</p>
 </section></div>
 <section class="card comparison estimates" aria-labelledby="estimatesTitle">
-<h2 id="estimatesTitle">True and estimated competence after an error</h2>
+<h2 id="estimatesTitle">True and self-estimated competence after an error</h2>
 <p class="paneldesc" id="estimateDescription" aria-live="polite">Simulating responses to question 13 of 15…</p>
 <div class="legend" aria-label="Confidence on question 13"><strong>Reported confidence</strong>
 <span class="legenditem"><i class="dot" style="--c:#87979E"></i>Below 60%</span>
@@ -100,7 +201,7 @@ body[data-model="v5"] .v4-only,body[data-model="v4"] .v5-only{display:none}
 <details class="card readout" id="readout"><summary>Read the inference curves</summary><div class="tablehead"><span>Accuracy and response counts</span><label>Target confidence <select id="bin" aria-label="Target confidence bin"></select></label></div>
 <table aria-label="Mean accuracy and number of target observations"><thead><tr><th scope="col">Target answer</th><th scope="col"><i class="dot" style="--c:var(--easy)"></i>Easy</th><th scope="col"><i class="dot" style="--c:var(--medium)"></i>Medium</th><th scope="col"><i class="dot" style="--c:var(--hard)"></i>Hard</th></tr></thead><tbody id="values"></tbody></table>
 <p class="note">Each question serves as the target once. Counts refer to target responses in the selected bin.</p></details>
-</div>
+</div></details></div>
 <button id="settingsToggle" type="button" aria-controls="settings" aria-expanded="false">Model parameters</button><aside id="settings" class="card rail" aria-label="Model settings"><div class="railhead"><h2>Model parameters</h2><button id="reset" class="reset" type="button">Reset defaults</button></div><div id="controls"></div>
 <details class="details"><summary>Question difficulties</summary><p>The 15 difficulties are evenly spaced. The lowest five are easy, the middle five medium, and the highest five hard. Participants know each item's difficulty.</p><div class="bank"><label>Easiest item β<input class="banknum" id="easiest" type="number" step="any"></label><label>Hardest item β<input class="banknum" id="hardest" type="number" step="any"></label></div><p class="bankmsg" id="bankmsg" aria-live="polite"></p></details>
 <details class="details"><summary>How the simulation works</summary>
@@ -109,14 +210,27 @@ body[data-model="v5"] .v4-only,body[data-model="v4"] .v5-only{display:none}
 <dt>Self-assessment</dt><dd>θ̂ = θ + b<sub>θ</sub> + σ<sub>θ</sub> r<sup>θ</sup> z<sub>θ</sub>. Each participant draws z<sub>θ</sub> once from a standard normal distribution, independently of θ. At r = 1, estimation noise has constant SD. At r &lt; 1, less competent participants have noisier estimates.</dd>
 <dt>Confidence</dt><dd class="v5-only">c = Φ[(θ̂ − β) / ε]. Participants know the question difficulty. A person gives identical confidence to questions of equal difficulty, even when their answers differ in correctness.</dd><dd class="v4-only">c = Φ[(θ̂ − β + ρ̂v) / (ε√(1 − ρ̂²))]. The cue v varies across trials.</dd>
 <dt>Inference curves</dt><dd>Each point averages accuracy on the other 14 questions over targets with the indicated difficulty, outcome, and confidence. Bins include their lower endpoint. The last bin includes 100%.</dd>
-<dt>Low versus high confidence</dt><dd>Low includes 0–40% and high includes 60–100%. The middle is omitted from this comparison. Item groups use the same five questions per difficulty level as the inference curves. A dash indicates an empty cell.</dd><dt>Simulation design</dt><dd>Both versions use the same 20,000 participants and trial shocks at every setting. The four original charts open with stored default values. The scatterplot runs locally on opening, and changing a parameter updates all five charts using the same random draws. The matched-difficulty plot reuses the 15 shocks for each person with β set to their own θ. Competence bins are 0.5 SD wide and centred at −2 through +2. The other charts use the full competence range. The calibration plot pools the original trials into ten fixed 10-point confidence bins and places each point at its actual mean confidence. Bias and noise in competence are in competence units. <span class="v4-only">Bias and noise in cue reliability are on the logit scale.</span></dd></dl></details>
+<dt>Low versus high confidence</dt><dd>Low includes 0–40% and high includes 60–100%. The middle is omitted from this comparison. Item groups use the same five questions per difficulty level as the inference curves. A dash indicates an empty cell.</dd><dt>Simulation design</dt><dd>Both versions use the same 20,000 participants and trial shocks at every setting. The four original charts open with stored default values. The scatterplot runs locally on opening, and changing a parameter updates the charts using the same random draws. The matched-difficulty plot reuses the 15 shocks for each person with β set to their own θ. Competence bins are 0.5 SD wide and centred at −2 through +2. The other charts use the full competence range. The calibration plot pools the original trials into ten fixed 10-point confidence bins and places each point at its actual mean confidence. Bias and noise in competence are in competence units. <span class="v4-only">Bias and noise in cue reliability are on the logit scale.</span></dd></dl></details>
 </aside></div></main>
 <script id="data" type="application/json">{"rng":[867997715,-1714307528,-1848235303,-746171194,-1985613681,-1750604412,-576815435,51357682,-419248437,-400785520,-790858159,-388113442,-1716431161,1798412380,-204493395,1993137290,1707711619,1541929960,1551335625,-1643817482,630805503,957036084,1978600357,-1616333790,526383419,-121793728,1669933633,-700636402,-859125705,314842892,464287901,1675202234,-1875854093,-1382898280,376394425,-250502362,-1819372689,-99110172,737399957,1755434066,-851261525,-1974955280,-24913359,1541092926,-427190873,778916284,208469901,2077215978,2142828899,-1523795128,1167892649,1396587606,238857951,710433684,-1057236603,759033986,1347564059,-1334280544,-309623263,-726985362,310689559,1360539756,1530937981,-1739417830,-1024896557,1070677240,-140612967,-1075961466,236627535,1276653636,1511398005,1568678066,-2114635637,-1110944176,2082418193,677363870,-233618297,409975580,-116047507,-876286646,436782659,291187368,-1311526775,-687582538,-1184925249,-1000197900,1880201061,975920354,626187003,-210560512,-444739071,-76793906,206317047,-589368884,580582493,-1857433734,-417442125,-194673576,1633383033,226742246,1409427759,-1962844764,-1082306475,79865106,1464998251,829671856,1151758833,-553420034,1040606055,1636881532,1346401101,-54248022,-1645149405,-1169470968,1259647081,-588277482,-1346784097,-629098924,950551877,797505858,-23464997,-1501207200,-2074604063,-2129098194,702086359,-2073009364,640984637,-354994214,872926099,-618169416,-73504167,-207966650,-1677911025,-534037756,-274631115,-1920902798,999385675,-2145194736,1326556625,-597793442,-1474629049,-299328036,1684444461,820362762,-1867927549,634722664,928489545,1687687030,1443061631,1812720564,204989221,-2106669662,-664830789,-1702403904,-15582783,1749552270,920863671,-1037794164,-695910371,-854405062,-52580237,1877943064,-362851783,-675627866,-121405713,-1595029404,-1174762475,852770258,-1192547541,816693360,-1906783823,1225293758,1778970919,1318000444,1140827917,373386858,-1821717277,1171298504,412385321,-1181370922,-319522209,-1537486572,406352133,-1275805182,1255896475,-1940845536,-2036050527,2140323566,1529019031,-1135389204,1610926589,-334194534,-1328020141,-1701545352,-845796839,1803287302,1494045135,1319175620,704680437,1003704882,-174629877,-1242807344,-244064879,429509150,428367879,-1088667492,-1182553875,-420524342,1668045251,2014693416,214126601,1937804342,-1857747649,-624400780,-970854683,1362292322,-1975132549,616195968,1208377729,1636868430,441459063,1163188044,-1423227939,-2014015238,-617690573,-1360035368,-1053101575,-1401525914,-2020436817,-1768099036,-2027190315,-74017134,-1278346005,1857451824,1666900337,246039678,-1471070489,673716732,1265277645,1762090794,-639215965,-2038651000,-1378086935,1978700438,1001193503,-1834374188,-1150526267,-213824830,1725347675,-124030240,1815108961,1960424366,1411561559,-612300628,1550888381,1825225050,588906259,1826109752,1564846553,-465434682,722159503,1379504260,1425239477,-784987406,1371999691,-1511761264,-888810159,-1261310242,1679527367,504013660,1009548461,-291397750,-334445693,-1495451928,299286473,-260192010,-1058772225,2069340468,-644891995,1060624162,1288044603,-1999884736,404375873,-335153650,1146273591,-1456477684,-733149283,-223407686,1272030195,2531480,-1246867015,-1468606938,-969971089,-2033263132,1389380501,667529042,-910520661,-1840386576,191674673,1688783166,-157332313,-518267716,-1975431539,1440092138,-1423728541,2064610888,-894738519,1589653334,-777828897,1881818772,1040451717,-433155198,1145813275,1109694880,1824269601,-978491282,-2103953897,-2068219028,792220029,-38168038,881703123,11712504,1517087129,-626207610,-1212744369,1706351428,2084178293,1986626482,-1310687349,1456157008,59215121,1120326558,1704229767,1572062748,-266268563,146583626,1146547523,283862440,-430837879,-2008037962,-90074945,2021235700,1111574117,-1522696222,-241180165,2105324800,-2029129471,-865596722,44768503,-260719412,1168804701,-33402246,-662291021,1918140248,1467576697,-1468267802,978976815,1279494308,145276757,1076725778,1014030443,36971696,-1907470095,1069813246,313727591,740974460,-465321395,-43155286,14854691,-498531064,-289247383,-2134602730,-1533588577,-945970860,2076144709,1165794370,-1795523877,2142011488,-2146980639,-1764893394,339964887,448572972,-1407470275,-274646310,1324561043,-991693128,885778777,-1954782906,1691382543,-1009588732,1804887349,338541682,933474635,-1889482736,-2101803823,406354014,-1145886393,-1864914724,-1725864915,-1241480950,1174329091,-721398680,-369828023,-1481211274,339506815,-1125230924,-1141468635,-1677465438,177439675,2039217088,1822513345,-2022252658,1662597815,-572108916,-1291596003,1521374010,-888367245,-734454248,-161722055,1229320102,701650415,-2118454428,1416952597,-1920851758,229700139,-450290832,-1279285071,1421611710,2051844135,2081661500,-47057395,1083027818,-1797032989,988369864,1507933993,-1463965482,1783173471,-473711596,274636805,-1981061886,-895288165,-2014107872,1574106273,-855961106,-152800873,-1068850964,1725618429,1396808602,-1677038509,-399772296,472033561,-210719226,1477945551,1733537988,-1362984715,1396880690,-992959733,-698016048,-262521711,1239866654,-1002989817,-1976153188,-1158842387,925700554,-1966571325,-774110424,1014992649,2071068470,-1552606145,-210382476,-1032872475,-62189214,-379525765,-1279655296,1620344961,1643279438,861739127,-197025204,-1877421347,2037584890,757379379,-1265337128,-1575554823,-409691034,-1705481297,-2114642396,-1577781547,411531666,-12925973,569168432,58769521,407951230,1798043111,60269820,952887757,-1074355670,-521798237,-1011850616,197644009,1667990934,-1736927457,-816015660,1470204869,-331682366,386219611,-239563296,2111700065,217384622,-667209897,1478710188,-1288323907,-111494054,93546003,1498068024,3221721,-817251642,2001510031,183974788,-1853596491,-1670877710,-81308469,1922577808,-1272236975,-1399717410,-1662925625,-594563492,-1723511891,-1929223542,1819536003,-1505857048,-1112408375,-264094730,-32800257,-2033185740,-1855166043,1590884898,-1614280901,583452992,-1163433919,1620756750,20362807,1984410892,279549597,-1961847622,-930182413,1646697368,711545017,-1607988954,1370243439,1739720932,485012117,-1442999726,-1831971413,1597982960,-984508367,-1086170050,-485424217,-1250531396,-1160667763,-597142806,514475875,2069770568,-1003086167,-41016746,1692785887,1428697492,1833449349,1697330818,1809924123,331134112,401130529,-1149518994,638037271,-2063153556,-1528012675,1923915034,894312403,-956288264,-1867028327,-1681422458,1747932239,696092228,530184309,408872626,1013433995,1790577744,-169087983,-721820002,594653831,-626798308,938008429,2017489738,79762499,-1326997336,223096457,-1293469514,968861631,-1581447436,615314789,475767522,-7804677,2104643584,-1835397119,1211096526,442897399,1723369420,678828637,-2142841478,654976179,-340821416,521367673,1337996774,-712124625,229749668,-1324339627,-895194350,170633067,65044400,15871985,1045471486,-1615081113,1148185212,1728254285,-1230847062],"baseline":{"count":[5853,1109,1200,1534,8376,5974,2289,2868,5001,65796,16346,4408,4293,5060,12964,5086,2964,4135,6914,37830,38185,9573,7745,6059,9647,3540,3027,3918,5223,13083],"other":[18926,5455,6439,8695,37978,24333,12915,17419,33494,590658,78392,29646,30946,37385,73560,29688,22130,33777,60491,385296,247352,80476,67720,52470,54192,28479,29073,40144,56592,152951],"calN":[60898,14086,11856,11514,11726,12433,13583,16208,22531,125165],"calConf":[1115.1655385932586,2076.74892168842,2955.0515643860153,4029.454026562583,5275.965663496402,6850.829174305534,8844.084958026417,12179.812904656372,19236.708891774906,122956.29423348508],"calRight":[10616,3984,3916,4364,4916,6005,7260,9878,15418,101291],"discN":[4158,9760,18454,26048,29440,26011,18103,9989,4195,4242,9830,18386,26197,29345,26174,18122,10021,4310],"discConf":[2103.996898888916,4709.537141319062,9235.185582731327,12643.666376814635,13405.160683674818,11179.829801674055,7323.954466442468,3826.7938442700065,1517.7922760770723,2180.331781515021,4950.81485164322,10130.097830252971,15061.519762770216,17757.602586000743,16754.95820441681,12165.08137326171,6956.017110606233,3106.4947145324263],"grouped":[{"n":6962,"people":3371,"mean":0.2501436368859523},{"n":9910,"people":5703,"mean":0.33640622747585414},{"n":20754,"people":8113,"mean":0.371831936012335},{"n":18024,"people":8449,"mean":0.4396717075645172},{"n":47758,"people":15029,"mean":0.4903112717091527},{"n":15706,"people":6917,"mean":0.4850830437867239},{"n":8263,"people":3551,"mean":0.32198613440293217},{"n":70797,"people":17215,"mean":0.629719984099407},{"n":8050,"people":4861,"mean":0.4597870452528838},{"n":44744,"people":14266,"mean":0.7116468927996731},{"n":6567,"people":5038,"mean":0.6259870782483847},{"n":18306,"people":8165,"mean":0.8176202962338656}],"n":20000},"baselineV5":{"count":[5100,1093,1111,1600,9168,5535,2371,3220,6006,64796,13505,4124,4812,6676,13954,4707,3302,5085,9997,33838,31295,12371,10884,8331,8328,3680,4080,6104,7872,7055],"other":[14755,4787,5379,8597,43975,21408,12550,18769,39643,586449,56808,25794,32667,49771,84889,25795,23627,40378,87833,353749,181572,102092,97565,76176,44805,28345,38613,63349,89324,87608],"calN":[49437,14385,13518,13823,14853,16363,18434,22048,29912,107227],"calConf":[998.4956339235966,2140.798727757498,3380.1398286178596,4843.96212401779,6691.191893455625,9012.791694426422,12002.396028215444,16575.77392925324,25528.98076300315,104392.62548275711],"calRight":[9708,4214,4535,5218,6402,8007,10182,13693,21357,84332],"discN":[4158,9760,18454,26048,29440,26011,18103,9989,4195,4242,9830,18386,26197,29345,26174,18122,10021,4310],"discConf":[2117.9819016147108,4814.246425774547,9677.873274701287,13808.078386498735,15633.67653669684,13908.77179305795,9710.697928747199,5376.815532134616,2269.018034956449,2162.242920470413,4859.549752236763,9701.717308762147,13889.64555348095,15596.134617124737,13987.406803581915,9744.898229291844,5401.621599138702,2329.9774522947673],"grouped":[{"n":6193,"people":2770,"mean":0.22539272450462502},{"n":10768,"people":6249,"mean":0.3487316917851836},{"n":17629,"people":6021,"mean":0.3346839217847216},{"n":20630,"people":9550,"mean":0.46624195000346236},{"n":43666,"people":12689,"mean":0.4640158083111411},{"n":16659,"people":7038,"mean":0.518728615162975},{"n":7906,"people":3068,"mean":0.30680134436774964},{"n":70802,"people":16885,"mean":0.6316326818854996},{"n":8009,"people":4482,"mean":0.44077198865561956},{"n":43835,"people":13487,"mean":0.7195522169173361},{"n":7760,"people":5541,"mean":0.6163291605301915},{"n":14927,"people":6367,"mean":0.8466537147450928}],"n":20000}}</script>
 <script>
+function inverseNormal(p) {
+    if (p < 0.02425 || p > 0.97575) {
+      const t = Math.sqrt(-2 * Math.log(p < 0.5 ? p : 1 - p));
+      const a = (((((-0.007784894002430293*t-0.3223964580411365)*t-2.400758277161838)*t-2.549732539343734)*t+4.374664141464968)*t+2.938163982698783);
+      const b = ((((0.007784695709041462*t+0.3224671290700398)*t+2.445134137142996)*t+3.754408661907416)*t+1);
+      return (p < 0.5 ? a : -a) / b;
+    }
+    const t = p - 0.5, v = t*t;
+    const a = (((((-39.69683028665376*v+220.9460984245205)*v-275.9285104469687)*v+138.3577518672690)*v-30.66479806614716)*v+2.506628277459239)*t;
+    const b = (((((-54.47609879822406*v+161.5858368580409)*v-155.6989798598866)*v+66.80131188771972)*v-13.28068155288572)*v+1);
+    return a / b;
+}
+
 /* The worker and the offline main-thread fallback both run this engine.
    R's 624-word MT state comes from set.seed(20261127); uniforms are paired
    in the same order as R's default inversion normal generator. */
-function simulationEngine(initialState, emit) {
+function simulationEngine(initialState, emit, inverseNormal) {
   const N = 20000, J = 15, mt = Uint32Array.from(initialState);
   const estimateItem = 12; // Question 13 (one of the five hard items).
   let mi = 624;
@@ -135,16 +249,7 @@ function simulationEngine(initialState, emit) {
   // Acklam's rational approximation of the inverse normal CDF.
   function normal() {
     const p = (Math.floor(134217728 * uniform()) + uniform()) / 134217728;
-    if (p < 0.02425 || p > 0.97575) {
-      const t = Math.sqrt(-2 * Math.log(p < 0.5 ? p : 1 - p));
-      const a = (((((-0.007784894002430293*t-0.3223964580411365)*t-2.400758277161838)*t-2.549732539343734)*t+4.374664141464968)*t+2.938163982698783);
-      const b = ((((0.007784695709041462*t+0.3224671290700398)*t+2.445134137142996)*t+3.754408661907416)*t+1);
-      return (p < 0.5 ? a : -a) / b;
-    }
-    const t = p - 0.5, v = t*t;
-    const a = (((((-39.69683028665376*v+220.9460984245205)*v-275.9285104469687)*v+138.3577518672690)*v-30.66479806614716)*v+2.506628277459239)*t;
-    const b = (((((-54.47609879822406*v+161.5858368580409)*v-155.6989798598866)*v+66.80131188771972)*v-13.28068155288572)*v+1);
-    return a / b;
+    return inverseNormal(p);
   }
   const theta = new Float64Array(N), zQuality = new Float64Array(N),
         zSelf = new Float64Array(N), zReliability = new Float64Array(N),
@@ -169,6 +274,10 @@ function simulationEngine(initialState, emit) {
                  calN:Array(10).fill(0), calConf:Array(10).fill(0), calRight:Array(10).fill(0),
                  discN:Array(18).fill(0), discConf:Array(18).fill(0), grouped:Array.from({length:12},()=>({people:0,n:0,other:0})) };
     }
+    if (active.version === "v5" && !active.receiverSample) {
+      active.receiverSample = {params:active.params, theta, self:new Float64Array(N),
+        answers:new Uint16Array(N), total:new Uint8Array(N)};
+    }
     while (active.pos < N) {
       runChunk(active, Math.min(N, active.pos+1536));
       if (performance.now() >= deadline) { schedule(); return; }
@@ -184,6 +293,7 @@ function simulationEngine(initialState, emit) {
     for (const key of ["count","other","calN","calConf","calRight","discN","discConf"]) {
       result[key]=job[key].slice();
     }
+    if (job.receiverSample) result.receiverSample = job.receiverSample;
     return result;
   }
   function summarizeEstimates(job) {
@@ -251,7 +361,7 @@ function simulationEngine(initialState, emit) {
       const self=ability+p.bTheta+p.sTheta*Math.pow(p.r,ability)*zSelf[i];
       const group=Math.floor(2*ability+0.5)+4;
       const matchedMargin=(self-ability)/p.eps;
-      let total=0;personCells.fill(0);
+      let total=0, answers=0;personCells.fill(0);
       for(let j=0;j<J;j++){
         const beta=p.easiest+step*j, index=j*N+i;
         const u=luck[index], right=+(ability-beta+p.eps*u>0);
@@ -277,6 +387,12 @@ function simulationEngine(initialState, emit) {
         if(z<=cuts[1]||z>=cuts[2])personCells[6*right+2*difficulty+Number(z>=cuts[2])]++;
         cells[j]=10*difficulty+5*right+bin;
         total+=right;
+        answers |= right << j;
+      }
+      if (job.receiverSample) {
+        job.receiverSample.self[i] = self;
+        job.receiverSample.answers[i] = answers;
+        job.receiverSample.total[i] = total;
       }
       for(let k=0;k<12;k++){
         const m=personCells[k];
@@ -298,6 +414,144 @@ function simulationEngine(initialState, emit) {
   return function request(job) { requested=job; schedule(); };
 }
 
+// Work in log probability throughout: a rare focal outcome can have probability
+// below machine precision while its conditional predictions remain well defined.
+const rxCuts = [-Infinity, -0.8416212335729143, -0.2533471031357997,
+                 0.2533471031357997, 0.8416212335729143, Infinity];
+function logPhi(z) {
+  if (z === Infinity) return 0;
+  if (z === -Infinity) return -Infinity;
+  // Complementary error function approximation, evaluated before exponentiation.
+  const a = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.5 * a);
+  const polynomial = -1.26551223 + t * (1.00002368 + t * (0.37409196 +
+    t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 +
+    t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))));
+  const tail = Math.log(t / 2) - a * a + polynomial;
+  return z < 0 ? tail : Math.log1p(-Math.exp(tail));
+}
+function logNormalInterval(a, b) {
+  if (a === -Infinity) return logPhi(b);
+  if (b === Infinity) return logPhi(-a);
+  if (a >= b) return -Infinity;
+  // On the positive side subtract survival probabilities to avoid cancellation.
+  const upper = a > 0 ? logPhi(-a) : logPhi(b);
+  const lower = a > 0 ? logPhi(-b) : logPhi(a);
+  if (upper > lower) return upper + Math.log(-Math.expm1(lower - upper));
+  const mid = (a + b) / 2;
+  return Math.log(b - a) - 0.5 * mid * mid - 0.5 * Math.log(2 * Math.PI);
+}
+const rxNodes = [0.1252334085114692,0.3678314989981802,0.5873179542866175,
+                 0.7699026741943047,0.9041172563704749,0.9815606342467192];
+const rxWeights = [0.2491470458134028,0.2334925365383548,0.2031674267230659,
+                   0.1600783285433462,0.1069393259953184,0.0471753363865118];
+function questionBank(p) {
+  const step = (p.hardest - p.easiest) / 14;
+  return Array.from({length:15}, (_,j) => p.easiest + step*j);
+}
+function heldOutScore(theta, bank, focal, eps) {
+  let score = 0;
+  for (let j = 0; j < bank.length; j++)
+    if (j !== focal) score += Math.exp(logPhi((theta - bank[j]) / eps));
+  return score;
+}
+// Return three unnormalized moments with their common log scale. Keeping the
+// evidence permits pooling equally sampled items before conditioning on a bin.
+function receiverMoments(p, bank, item, outcome, observation, includeScore = true) {
+  const beta = bank[item], exact = 'x' in observation, x = observation.x;
+  const lo = exact ? x : beta + p.eps * rxCuts[observation.bin];
+  const hi = exact ? x : beta + p.eps * rxCuts[observation.bin + 1];
+  if (exact && p.sTheta === 0) {
+    const theta = x - p.bTheta;
+    return {logMass:0, theta, score:includeScore ? heldOutScore(theta, bank, item, p.eps) : null};
+  }
+  const centers = (exact ? [x] : [lo, hi]).filter(Number.isFinite).map(v => v - p.bTheta);
+  // Standard normal prior. Extend past item/response transitions when conditioning on rare events.
+  let edge = Math.max(10, Math.abs(beta) + 10);
+  for (const center of centers) edge = Math.max(edge, Math.min(60, Math.abs(center)) + 10);
+  let lower = -edge, upper = edge;
+  if (!exact && p.sTheta === 0) {
+    lower = Math.max(lower, lo - p.bTheta);
+    upper = Math.min(upper, hi - p.bTheta);
+  }
+  const breaks = [lower, upper];
+  function split(v) { if (v > lower && v < upper) breaks.push(v); }
+  for (let v = Math.ceil(2 * lower) / 2; v < upper; v += 0.5) split(v);
+  for (const center of centers) {
+    const sd = p.sTheta * p.r ** center;
+    split(center);
+    for (const k of [0.0625,0.25,1,2,4,8,16]) {
+      split(center - k * sd); split(center + k * sd);
+    }
+    // A very unlikely outcome can concentrate the posterior at a bin edge.
+    const transition = p.eps * p.eps / Math.max(p.eps, Math.abs(center - beta));
+    for (const k of [0.25,1,4,16]) {
+      split(center - k * transition); split(center + k * transition);
+    }
+  }
+  split(beta);
+  breaks.sort((a,b) => a - b);
+  let peak = -Infinity, mass = 0, thetaSum = 0, scoreSum = 0;
+  for (let i = 1; i < breaks.length; i++) {
+    const half = (breaks[i] - breaks[i-1]) / 2, mid = breaks[i-1] + half;
+    if (half <= 0) continue;
+    for (let n = 0; n < rxNodes.length; n++) for (const sign of [-1,1]) {
+      const theta = mid + sign * half * rxNodes[n], mean = theta + p.bTheta;
+      let logReport = 0;
+      if (p.sTheta > 0) {
+        const sd = p.sTheta * p.r ** theta;
+        if (exact) {
+          const residual = (x - mean) / sd;
+          logReport = -Math.log(sd) - 0.5 * residual * residual;
+        } else {
+          logReport = logNormalInterval((lo - mean) / sd, (hi - mean) / sd);
+        }
+      }
+      const logWeight = -0.5 * theta * theta + logReport +
+        logPhi((outcome ? 1 : -1) * (theta - beta) / p.eps) + Math.log(half * rxWeights[n]);
+      if (!Number.isFinite(logWeight)) continue;
+      if (logWeight > peak) {
+        const scale = Math.exp(peak - logWeight);
+        mass *= scale; thetaSum *= scale; scoreSum *= scale; peak = logWeight;
+      }
+      const weight = Math.exp(logWeight - peak);
+      if (weight === 0) continue;
+      mass += weight;
+      thetaSum += weight * theta;
+      if (includeScore) scoreSum += weight * heldOutScore(theta, bank, item, p.eps);
+    }
+  }
+  return mass ? {logMass:peak + Math.log(mass), theta:thetaSum/mass, score:scoreSum/mass} : null;
+}
+function poolReceiver(moments) {
+  const valid = moments.filter(Boolean);
+  if (!valid.length) return null;
+  const peak = Math.max(...valid.map(m => m.logMass));
+  let mass = 0, theta = 0, score = 0;
+  for (const m of valid) {
+    const w = Math.exp(m.logMass - peak);
+    mass += w; theta += w * m.theta; score += w * m.score;
+  }
+  return {theta:theta/mass, score:score/mass};
+}
+function simulatedBins(sample, bank, items, outcome, eps) {
+  const results = Array.from({length:5}, () => ({n:0, theta:0, score:0}));
+  for (const j of items) {
+    for (let i = 0; i < sample.theta.length; i++) {
+      if (((sample.answers[i] >> j) & 1) !== outcome) continue;
+      const z = (sample.self[i] - bank[j]) / eps;
+      let k = 0;
+      while (k < 4 && z >= rxCuts[k+1]) k++;
+      const cell = results[k];
+      cell.n++;
+      cell.theta += sample.theta[i];
+      cell.score += sample.total[i] - outcome;
+    }
+  }
+  for (const cell of results) if (cell.n) {
+    cell.score /= cell.n; cell.theta /= cell.n;
+  }
+  return results;
+}
 const data = JSON.parse(document.getElementById("data").textContent);
 const specs = [
   ["Cue reliability", [
@@ -376,8 +630,11 @@ find("reset").onclick=()=>{
 };
 const versionSelect=find("modelVersion");
 versionSelect.value=modelVersion;
+let emitterExtrasV5 = false;
 versionSelect.onchange=()=>{
+  if (modelVersion === "v5") emitterExtrasV5 = find("emitterExtras").open;
   modelVersion=versionSelect.value;
+  find("emitterExtras").open = modelVersion === "v4" || emitterExtrasV5;
   document.body.setAttribute("data-model",modelVersion);
   recalculate();
 };
@@ -402,12 +659,12 @@ function requestCurrent(){dispatch({id:generation,version:modelVersion,params:{.
 function fallback(){
   if(failedWorker)return;
   failedWorker=true;
-  const request=simulationEngine(data.rng,receive);
+  const request=simulationEngine(data.rng,receive,inverseNormal);
   dispatch=job=>request(job);
   if(!atDefaults() || !baselines[modelVersion].estimates)requestCurrent();
 }
 try{
-  const code="const run=("+simulationEngine.toString()+")("+JSON.stringify(data.rng)+", msg=>postMessage(msg)); onmessage=e=>run(e.data);";
+  const code="const run=("+simulationEngine.toString()+")("+JSON.stringify(data.rng)+", msg=>postMessage(msg), "+inverseNormal.toString()+"); onmessage=e=>run(e.data);";
   const url=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));
   const worker=new Worker(url); URL.revokeObjectURL(url);
   worker.onmessage=e=>receive(e.data);
@@ -423,6 +680,7 @@ function recalculate(){
     return;
   }
   status(result.version===modelVersion?"Updating "+modelVersion+"…":"Showing "+result.version+" · updating "+modelVersion+"…",true);
+  drawReceiver();
   timer=setTimeout(requestCurrent,22);
 }
 const svg=find("plot"),drawing=find("drawing");
@@ -647,7 +905,510 @@ function drawEstimates(){
   });
   find("estimateDrawing").replaceChildren(layer);
 }
-function render(){drawPlot();readValues();drawDiagnostics();drawConfidenceGroups();drawEstimates();}
+const rxItem = find("rxItem"), rxOutcome = find("rxOutcome");
+const rxGroups = [
+  {outcome:1, label:"Correct", color:"#126BA2"},
+  {outcome:0, label:"Incorrect", color:"#C44F1C"}
+];
+const rxLegend = find("rxOutcomeLegend");
+rxLegend.innerHTML = rxGroups.map(g =>
+  '<span class="legenditem"><i class="dot" style="--c:'+g.color+'"></i>'+g.label+'</span>').join("");
+let rxCache = null;
+for (let g = 0; g < 3; g++) rxItem.add(new Option(levels[g] + " · five questions", "g" + g));
+for (let j = 0; j < 15; j++) rxItem.add(new Option("Question " + (j + 1), String(j)));
+rxItem.value = "12";
+function comparisonItems() {
+  const value = rxItem.value;
+  return value.startsWith("g") ? Array.from({length:5}, (_,i) => 5 * Number(value[1]) + i) : [Number(value)];
+}
+function drawReceiverSeries(element, series, measure) {
+  const split = series.length > 1;
+  element.setAttribute("aria-label", "Predicted and simulated " +
+    (measure === "score" ? "accuracy" : "competence") + " by confidence" +
+    (split ? " for correct and incorrect answers separately" : " for all answers"));
+  const box = element.getBoundingClientRect();
+  const width = Math.max(175, box.width), height = Math.max(150, box.height);
+  element.setAttribute("viewBox", [0,0,width,height].join(" "));
+  const l = 46, r = width - 18, top = 14, bottom = height - 43, isScore = measure === "score";
+  const all = series.flatMap(group => group.rows).flatMap(row => [row.prediction, row.simulated.n ? row.simulated : null])
+    .filter(Boolean).map(m => m[measure]);
+  const rawRange = Math.max(1, Math.max(...all,0) - Math.min(...all,0));
+  const roughStep = rawRange / 4, magnitude = 10 ** Math.floor(Math.log10(roughStep));
+  const step = isScore ? 25 : magnitude * [1,2,2.5,5,10].find(v => v*magnitude >= roughStep);
+  const low = isScore ? 0 : step * Math.floor(Math.min(...all,0) / step);
+  const high = isScore ? 100 : Math.max(low + step, step * Math.ceil(Math.max(...all,0) / step));
+  const x = k => l + (r-l) * (k + 0.5) / 5;
+  const y = v => bottom - (v-low) * (bottom-top) / (high-low);
+  const value = row => isScore ? row.score * 100 / 14 : row.theta;
+  const label = v => isScore ? v.toFixed(1) + "%" : v.toFixed(2);
+  const layer = document.createDocumentFragment(), add = (tag,attrs,txt) => layer.append(svgNode(tag,attrs,txt));
+  for (let k = 0; k <= Math.round((high-low)/step); k++) {
+    const v = low + k * step;
+    add("line",{x1:l,x2:r,y1:y(v),y2:y(v),class:v === 0 ? "axisbase" : "bgline"});
+    add("text",{x:l-6,y:y(v)+4,"text-anchor":"end",style:"font-size:10px"},Number(v.toFixed(3)));
+  }
+  for (let k = 0; k < 5; k++) add("text",{x:x(k),y:bottom+15,"text-anchor":"middle",style:"font-size:10px"},bins[k]);
+  add("text",{x:(l+r)/2,y:height-4,"text-anchor":"middle",class:"axis",style:"font-size:11px"},"Reported confidence (%)");
+  const cy = (top+bottom)/2;
+  add("text",{x:12,y:cy,transform:"rotate(-90 12 "+cy+")","text-anchor":"middle",class:"axis",style:"font-size:11px"},isScore ? "Accuracy (%)" : "Competence (θ)");
+  // Offset the two series slightly within each bin so coincident means stay visible.
+  for (const group of series) {
+    const {rows,color} = group;
+    const dx = split ? (group.outcome ? -1 : 1)*Math.min(4.5,(r-l)/45) : 0;
+    const xAt = k => x(k) + dx;
+    let line = "", start = true;
+    rows.forEach((row,k) => {
+      if (!row.prediction) { start = true; return; }
+      line += (start ? "M" : "L") + xAt(k) + " " + y(value(row.prediction)) + " ";
+      start = false;
+    });
+    add("path",{d:line,fill:"none",stroke:color,"stroke-width":2.5,"stroke-linejoin":"round"});
+    rows.forEach(({prediction,simulated},k) => {
+      function mark(v, radius, fill, stroke, tip) {
+        const node = svgNode("circle",{cx:xAt(k),cy:y(v),r:radius,fill,stroke,"stroke-width":1.3});
+        node.append(svgNode("title",{},(split ? group.label+" · " : "")+bins[k]+"% confidence · "+tip+": "+label(v)));
+        layer.append(node);
+      }
+      if (prediction) mark(value(prediction),3.7,"#fff",color,"Receiver");
+      if (simulated.n) mark(value(simulated),2.9,split ? color : "#a8491c","#fff","Simulated mean (n = "+fmt.format(simulated.n)+")");
+    });
+  }
+  element.replaceChildren(layer);
+}
+function comparisonRows(sample, bank, items, selectedOutcome) {
+  const outcomes = selectedOutcome === null ? [0,1] : [selectedOutcome];
+  const byOutcome = outcomes.map(s => simulatedBins(sample,bank,items,s,sample.params.eps));
+  return Array.from({length:5}, (_,bin) => {
+    const simulated = {n:0,theta:0,score:0};
+    for (const cells of byOutcome) {
+      const cell = cells[bin];
+      simulated.n += cell.n;
+      simulated.theta += cell.theta * cell.n;
+      simulated.score += cell.score * cell.n;
+    }
+    if (simulated.n) {
+      simulated.theta /= simulated.n;
+      simulated.score /= simulated.n;
+    }
+    const moments = outcomes.flatMap(s => items.map(j => receiverMoments(sample.params,bank,j,s,{bin})));
+    return {simulated,prediction:poolReceiver(moments)};
+  });
+}
+function computeIndividuals(cache, isCurrent, finished) {
+  const {sample,bank,items} = cache, p = sample.params, size = sample.theta.length;
+  const capacity = cache.rows.reduce((n,row) => n + row.simulated.n, 0);
+  const state = {truth:new Float64Array(capacity), inferred:new Float64Array(capacity), observed:new Uint8Array(capacity),
+                 n:0, eligible:capacity, r:null, min:Infinity, max:-Infinity};
+  let pos = 0, meanT = 0, meanR = 0, ssT = 0, ssR = 0, cross = 0;
+  function chunk() {
+    if (!isCurrent()) return;
+    const deadline = performance.now() + 12;
+    while (pos < items.length * size) {
+      const j = items[Math.floor(pos / size)], i = pos % size;
+      pos++;
+      const observed = (sample.answers[i] >> j) & 1;
+      // In V5 the unrounded report decodes exactly to the emitter's self-assessment.
+      const posterior = receiverMoments(p,bank,j,observed,{x:sample.self[i]},false);
+      if (posterior && Number.isFinite(posterior.theta)) {
+        const t = sample.theta[i], m = posterior.theta;
+        state.truth[state.n] = t; state.inferred[state.n] = m; state.observed[state.n] = observed;
+        state.n++;
+        const dt = t - meanT, dm = m - meanR;
+        meanT += dt / state.n; meanR += dm / state.n;
+        ssT += dt * (t - meanT); ssR += dm * (m - meanR); cross += dt * (m - meanR);
+        state.min = Math.min(state.min,t,m); state.max = Math.max(state.max,t,m);
+      }
+      if (performance.now() >= deadline) { setTimeout(chunk,0); return; }
+    }
+    if (state.n > 1 && ssT > 0 && ssR > 0)
+      state.r = Math.max(-1,Math.min(1,cross / Math.sqrt(ssT * ssR)));
+    finished(state);
+  }
+  setTimeout(chunk,0);
+}
+
+function drawIndividualScatter(cache) {
+  const view = cache.scatter, canvas = find("rxPoints"), plot = find("rxScatter");
+  if (!view) return;
+  const n = view.n, unit = cache.items.length === 1 ? "participants" : "target responses";
+  find("rxCorrelation").textContent = view.r === null ? "r = —" : "r = " + view.r.toFixed(3);
+  find("receiverStatus").textContent = (cache.split ? "overall · " : "") + fmt.format(n)+" "+unit +
+    (n < view.eligible ? " with finite estimates ("+fmt.format(view.eligible)+" eligible)" : "");
+  find("rxScatterNote").textContent = n === 0 ? "No simulated responses matched this selection."
+    : (cache.items.length === 1 ? "Each dot is one participant. " : "Each dot is one target response; a participant can appear on several items. ") +
+      (view.r === null ? "Pearson’s r needs variation in both quantities." : "The diagonal marks an exact estimate.");
+  const {width:w,height:h} = plot.getBoundingClientRect();
+  if (w < 80 || h < 80) return;
+  const ratio = Math.min(window.devicePixelRatio || 1,2);
+  canvas.width = Math.round(w*ratio); canvas.height = Math.round(h*ratio);
+  plot.replaceChildren();
+  if (!n) return;
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+  plot.setAttribute("viewBox",[0,0,w,h].join(" "));
+  const lower = Math.floor(Math.min(0,view.min)), upper = Math.max(lower+1,Math.ceil(Math.max(0,view.max)));
+  const side = Math.min(w-55,h-45), left = 40 + (w-55-side)/2, bottom = (h-45+side)/2 + 7;
+  const x = t => left + (t-lower)*side/(upper-lower), y = t => bottom - (t-lower)*side/(upper-lower);
+  const layer = document.createDocumentFragment(), add = (tag,attrs,txt) => layer.append(svgNode(tag,attrs,txt));
+  const stride = Math.max(1,Math.ceil((upper-lower)/7));
+  for (let t = Math.ceil(lower/stride)*stride; t <= upper; t += stride) {
+    add("text",{x:left-6,y:y(t)+3,"text-anchor":"end",style:"font-size:10px"},t);
+    add("text",{x:x(t),y:bottom+15,"text-anchor":"middle",style:"font-size:10px"},t);
+    ctx.strokeStyle = "#e7ebe9"; ctx.beginPath(); ctx.moveTo(left,y(t)); ctx.lineTo(left+side,y(t)); ctx.stroke();
+  }
+  ctx.fillStyle = "#186c66"; ctx.globalAlpha = n >= 2000 ? 0.19 : 0.5;
+  const pointColors = [];
+  for (const g of rxGroups) pointColors[g.outcome] = g.color;
+  for (let i=0;i<n;i++) {
+    if (cache.split) ctx.fillStyle = pointColors[view.observed[i]];
+    ctx.beginPath(); ctx.arc(x(view.truth[i]),y(view.inferred[i]),n >= 2000 ? 1.65 : 2.5,0,2*Math.PI); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  add("line",{x1:left,x2:left+side,y1:bottom,y2:bottom-side,stroke:"#717c78","stroke-dasharray":"4 4"});
+  add("text",{x:left+side/2,y:bottom+32,"text-anchor":"middle",class:"axis"},"True competence θ");
+  const cy = bottom-side/2, lx = left-28;
+  add("text",{x:lx,y:cy,transform:"rotate(-90 "+lx+" "+cy+")","text-anchor":"middle",class:"axis"},"Receiver estimate of θ");
+  plot.replaceChildren(layer);
+}
+function clearIndividuals() {
+  const canvas = find("rxPoints");
+  canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
+  find("rxScatter").replaceChildren();
+  find("rxCorrelation").textContent = "r = …";
+  find("receiverStatus").textContent = "Computing…";
+  find("rxScatterNote").textContent = "";
+}
+// Compare one observed answer at a time, keeping the same people and trial shocks.
+// The input to the receiver is the decoded, unrounded self-assessment x.
+function* questionCorrelations(sample,bank) {
+  const {theta,self,answers,params:p} = sample, n = theta.length;
+  const sigma2=p.sTheta*p.sTheta, v=sigma2/(1+sigma2);
+  const knownSD=Math.sqrt(v+p.eps*p.eps), priorSD=Math.hypot(1,p.eps);
+  const order=Uint32Array.from(theta,(_,i)=>i);
+  if (p.r!==1 && sigma2>0) order.sort((i,k)=>self[i]-self[k]);
+  const meanT=theta.reduce((a,t)=>a+t,0)/n;
+  const centered=Float64Array.from(theta,t=>t-meanT);
+  const sumT=centered.reduce((a,t)=>a+t*t,0);
+  function corr(est){
+    let m=0, ss=0, cross=0;
+    for(let i=0;i<n;i++) m+=est[i];
+    m/=n;
+    for(let i=0;i<n;i++){
+      const delta=est[i]-m;
+      cross+=centered[i]*delta;ss+=delta*delta;
+    }
+    return ss>0 && sumT>0 ? Math.max(-1,Math.min(1,cross/Math.sqrt(sumT*ss))) : null;
+  }
+  // With a normal prior the mean following a binary probit observation
+  // has an analytic update. This also applies after a Gaussian report at r=1.
+  function update(m,variance,d,beta,h) {
+    const z=h*(m-beta)/d;
+    return m + h*variance/d*Math.exp(-0.5*z*z-0.9189385332046727-logPhi(z));
+  }
+  const scores=new Float64Array(n), current=new Float64Array(n);
+  for(let j=0;j<bank.length;j++) {
+    const beta=bank[j], levels=[update(0,1,priorSD,beta,-1),update(0,1,priorSD,beta,1)];
+    const ids=[[],[]];
+    let correct=0;
+    for(let k=0;k<n;k++){
+      const i=order[k], s=(answers[i]>>j)&1;
+      correct+=s; scores[i]=levels[s];
+      if(p.r===1 && sigma2>0) current[i]=update((self[i]-p.bTheta)/(1+sigma2),v,knownSD,beta,2*s-1);
+      if(p.r!==1 && sigma2>0) ids[s].push(i);
+    }
+    const accuracy=correct===0||correct===n ? null : corr(scores);
+    if(p.r!==1 && sigma2>0){
+      for(const s of [0,1]){
+        const idx=ids[s];
+        if(!idx.length)continue;
+        // Interpolate the continuous posterior mean, never the reports or outcomes.
+        // Check a quadratic at both quarter points, then use all five values.
+        function exact(x) {
+          const m=receiverMoments(p,bank,j,s,{x},false);
+          return m ? m.theta : NaN;
+        }
+        function fit(i0,i1,a,b,y0,y2,y4,depth) {
+          const span=b-a;
+          if(i1-i0<=5 || span<1e-10 || depth>35){
+            for(let k=i0;k<i1;k++) current[idx[k]]=exact(self[idx[k]]);
+            return;
+          }
+          const mid=(a+b)/2, y1=exact((a+mid)/2), y3=exact((b+mid)/2);
+          const error=Math.max(Math.abs(y1-(3*y0+6*y2-y4)/8),
+                               Math.abs(y3-(-y0+6*y2+3*y4)/8));
+          if(!(error<=0.00015) || span>0.5*Math.max(1,Math.abs(mid-p.bTheta))){
+            let lo=i0,hi=i1;
+            while(lo<hi){const k=(lo+hi)>>1;if(self[idx[k]]<mid)lo=k+1;else hi=k;}
+            if(lo>i0)fit(i0,lo,a,mid,y0,y1,y2,depth+1);
+            if(lo<i1)fit(lo,i1,mid,b,y2,y3,y4,depth+1);
+            return;
+          }
+          // Newton forward interpolation on the five equally spaced knots.
+          const c1=y1-y0,c2=(y2-2*y1+y0)/2,c3=(y3-3*y2+3*y1-y0)/6;
+          const c4=(y4-4*y3+6*y2-4*y1+y0)/24;
+          for(let k=i0;k<i1;k++){
+            const i=idx[k],u=4*(self[i]-a)/span;
+            current[i]=y0+u*(c1+(u-1)*(c2+(u-2)*(c3+(u-3)*c4)));
+          }
+        }
+        const a=self[idx[0]],b=self[idx[idx.length-1]];
+        fit(0,idx.length,a,b,exact(a),exact((a+b)/2),exact(b),0);
+      }
+    }
+    const v5=sigma2===0 ? 1 : corr(current);
+    yield {j,beta,correct,n,accuracy,v5};
+  }
+}
+
+const recPlot=find("recoveryChart"), recBusy=find("recoveryBusy");
+const recColors={accuracy:"#855232",v5:"#116962"};
+let recovery=null,recJob=null,recTimer=null;
+const recMemo=new WeakMap();
+function stopComparison(){
+  if(recJob)recJob.terminate();
+  recJob=null;
+  clearTimeout(recTimer);
+}
+function startComparison(sample){
+  stopComparison();
+  if(!sample){
+    recovery=null;
+    recBusy.hidden=false;
+    recBusy.textContent="Computing correlations…";
+    for(const id of ["recoveryRead","recoveryLegend","recoveryHead","recoveryTable","recoveryChart"])find(id).replaceChildren();
+    return;
+  }
+  const bank=questionBank(sample.params);
+  const state={sample,bank,rows:recMemo.get(sample),cursor:null};
+  recovery=state;
+  const finish=rows=>{
+    if(recovery!==state)return;
+    stopComparison();
+    state.rows=rows;
+    recMemo.set(sample,rows);
+    recBusy.hidden=true;
+    paintComparison();
+  };
+  if(state.rows){finish(state.rows);return;}
+  recBusy.hidden=false;
+  recBusy.textContent="Computing correlations…";
+  const progress=n=>{if(recovery===state)recBusy.textContent="Computing correlations · "+n+" / "+bank.length;};
+  function onMainThread(){
+    if(recovery!==state)return;
+    stopComparison();
+    const rows=[],steps=questionCorrelations(sample,bank);
+    function advance(){
+      if(recovery!==state)return;
+      const next=steps.next();
+      if(next.done){finish(rows);return;}
+      rows.push(next.value);progress(rows.length);
+      recTimer=setTimeout(advance,0);
+    }
+    recTimer=setTimeout(advance,0);
+  }
+  // Independent worker so that dragging a slider can cancel an obsolete comparison.
+  try{
+    const code=[
+      "const rxNodes="+JSON.stringify(rxNodes)+",rxWeights="+JSON.stringify(rxWeights)+";",
+      logPhi.toString(),receiverMoments.toString(),questionCorrelations.toString(),
+      "onmessage=e=>{const rows=[]; for(const row of questionCorrelations(e.data.sample,e.data.bank)){rows.push(row);postMessage({n:rows.length});}postMessage({rows});};"
+    ].join("\n");
+    const url=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));
+    try{recJob=new Worker(url);}finally{URL.revokeObjectURL(url);}
+    recJob.onmessage=e=>{if(e.data.rows)finish(e.data.rows);else progress(e.data.n);};
+    recJob.onerror=e=>{e.preventDefault();onMainThread();};
+    recJob.postMessage({sample,bank});
+  }catch(e){onMainThread();}
+}
+function refreshComparison(){
+  const sample=modelVersion==="v5" && result.version==="v5" && (result.id===generation||atDefaults()) ? result.receiverSample : null;
+  if(!sample){if(recovery)startComparison(null);return;}
+  if(!recovery || recovery.sample!==sample)startComparison(sample);
+  else if(recovery.rows)paintComparison();
+}
+function recNumber(v){return v===null ? "—" : v.toFixed(3);}
+function recDelta(row){
+  if(row.accuracy===null||row.v5===null)return "—";
+  const gain=row.v5-row.accuracy;
+  return (gain>=0?"+":"−")+Math.abs(gain).toFixed(3);
+}
+function recSelection(){
+  if(!recovery)return 0;
+  if(recovery.cursor!==null)return recovery.cursor;
+  const items=comparisonItems();
+  return items.length===1 ? items[0] : null;
+}
+function updateReadout(){
+  if(!recovery || !recovery.rows || !recovery.x)return;
+  const state=recovery, j=recSelection(),focus=j===null ? comparisonItems() : [j];
+  const marker=find("recMarker");
+  if(marker){
+    marker.setAttribute("x",state.x(focus[0])-state.step*.45);
+    marker.setAttribute("width",state.step*(focus.length-.1));
+  }
+  const label=j===null ? levels[Math.floor(focus[0]/5)]+" · mean" :
+    "Q"+(j+1)+" · β = "+state.rows[j].beta.toFixed(2);
+  const row={};
+  for(const key of state.keys){
+    const vals=focus.map(i=>state.rows[i][key]).filter(Number.isFinite);
+    row[key]=vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
+  }
+  const gain=j===null ? null : recDelta(row);
+  const extra=gain!==null ? "<span>Δ correlation <strong>"+gain+"</strong></span>" : "";
+  find("recoveryRead").innerHTML="<strong>"+label+"</strong>"+
+    state.keys.map(k=>'<span>'+state.names[k]+' <strong style="color:'+recColors[k]+'">'+recNumber(row[k])+'</strong></span>').join("")+extra;
+}
+function paintComparison(){
+  if(!recovery || !recovery.rows)return;
+  const state=recovery,{rows,sample}=state,p=sample.params;
+  state.keys=["accuracy","v5"];
+  const keys=state.keys;
+  const names=state.names={accuracy:"Accuracy only",v5:"V5"};
+  const labels={...names,v5:"V5 (r = "+p.r+")"};
+  const available=rows.filter(o=>Number.isFinite(o.accuracy)).length;
+  find("recoveryLegend").innerHTML=keys.map(k=>{
+    const values=rows.map(o=>o[k]).filter(Number.isFinite);
+    const mean=values.length ? recNumber(values.reduce((a,b)=>a+b,0)/values.length) : "—";
+    return '<span class="legenditem"><i class="linekey" style="border-color:'+recColors[k]+'"></i>'+
+      labels[k]+' <strong style="color:'+recColors[k]+'">mean '+mean+'</strong></span>';
+  }).join("");
+  find("recoveryHead").innerHTML="<tr><th>Item</th><th>β</th><th>Correct</th>"+
+    keys.map(k=>"<th>"+labels[k]+"</th>").join("")+"<th>V5 − accuracy</th></tr>";
+  const selected=comparisonItems();
+  find("recoveryTable").innerHTML=rows.map(o=>'<tr'+(selected.includes(o.j)?' class="picked"':'')+'><th scope="row">Q'+(o.j+1)+
+    '</th><td>'+o.beta.toFixed(2)+'</td><td>'+(100*o.correct/o.n).toFixed(1)+'%</td>'+
+    keys.map(k=>'<td>'+recNumber(o[k])+'</td>').join("")+'<td>'+recDelta(o)+'</td></tr>').join("");
+  find("recoveryHelp").textContent=(available<15 ? "Accuracy only is undefined on "+(15-available)+" items with identical outcomes. " : "")+
+    "Select a question to update the receiver plots above. Use the arrow keys to explore and Enter to select.";
+  const box=recPlot.getBoundingClientRect(),width=box.width,height=box.height;
+  if(width<100||height<100)return;
+  recPlot.setAttribute("viewBox",[0,0,width,height].join(" "));
+  const l=width<420?38:49,right=width-9,top=31,bottom=height-34;
+  const step=(right-l)/15, x=k=>l+(k+.5)*step;
+  state.step=step;state.x=x;state.l=l;
+  const min=Math.min(0,...rows.flatMap(row=>keys.map(k=>row[k])).filter(Number.isFinite));
+  const low=Math.floor(min*5)/5;
+  const y=v=>bottom-(v-low)*(bottom-top)/(1-low);
+  const layer=document.createDocumentFragment(),add=(tag,attrs,content)=>layer.append(svgNode(tag,attrs,content));
+  for(let k=0;k<3;k++){
+    add("text",{x:x(5*k+2),y:15,"text-anchor":"middle",style:"font-size:11px;font-weight:600"},levels[k]);
+    if(k)add("line",{x1:l+5*k*step,x2:l+5*k*step,y1:6,y2:bottom,stroke:"#c9d6d3","stroke-dasharray":"3 4"});
+  }
+  add("rect",{id:"recMarker",y:top-6,height:bottom-top+12,rx:4,fill:"#eaf2ef"});
+  for(let i=Math.round(low*5);i<=5;i++){
+    const ty=y(i/5);
+    add("line",{x1:l,x2:right,y1:ty,y2:ty,class:i===0?"axisbase":"bgline"});
+    add("text",{x:l-6,y:ty+3.5,"text-anchor":"end",style:"font-size:10px"},(i/5).toFixed(1));
+  }
+  const cy=(top+bottom)/2;
+  add("text",{x:10,y:cy,transform:"rotate(-90 10 "+cy+")","text-anchor":"middle",class:"axis",style:"font-size:11px"},"Pearson correlation");
+  rows.forEach((row,j)=>{
+    const label=width<540 ? String(j+1) : "Q"+(j+1);
+    add("text",{x:x(j),y:bottom+21,"text-anchor":"middle",style:"font-size:"+(width<375?9:11)+"px"+(selected.includes(j)?";font-weight:700":"")},label);
+  });
+  for(const k of keys){
+    let path="",move=true;
+    rows.forEach((row,j)=>{
+      if(!Number.isFinite(row[k])){move=true;return;}
+      path+=(move?"M":"L")+x(j)+" "+y(row[k])+" ";move=false;
+    });
+    if(path)add("path",{d:path,stroke:recColors[k],fill:"none","stroke-width":k==="v5"?2.7:2.1,
+      "stroke-linejoin":"round","stroke-linecap":"round"});
+    rows.forEach((row,j)=>{
+      if(!Number.isFinite(row[k]))return;
+      const cx=x(j),cy=y(row[k]),ink=recColors[k];
+      const mark=k==="accuracy"?svgNode("rect",{x:cx-3,y:cy-3,width:6,height:6,rx:.7,fill:ink,stroke:"#fff","stroke-width":1}):
+        svgNode("circle",{cx,cy,r:3.7,fill:ink,stroke:"white","stroke-width":1.4});
+      mark.append(svgNode("title",{},"Q"+(j+1)+" · "+labels[k]+" · "+recNumber(row[k])));
+      layer.append(mark);
+    });
+  }
+  recPlot.replaceChildren(layer);
+  updateReadout();
+}
+function previewQuestion(e){
+  if(!recovery || !recovery.step)return;
+  const px=e.clientX-recPlot.getBoundingClientRect().left;
+  const j=Math.max(0,Math.min(14,Math.floor((px-recovery.l)/recovery.step)));
+  if(recovery.cursor!==j){recovery.cursor=j;updateReadout();}
+}
+function selectQuestion(){
+  if(!recovery || !recovery.rows || recovery.cursor===null)return;
+  rxItem.value=String(recovery.cursor);
+  recovery.cursor=null;
+  drawReceiver();
+}
+recPlot.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")previewQuestion(e);});
+recPlot.addEventListener("pointerleave",()=>{if(recovery){recovery.cursor=null;updateReadout();}});
+recPlot.addEventListener("click",e=>{previewQuestion(e);selectQuestion();});
+recPlot.addEventListener("keydown",e=>{
+  if(!recovery||!recovery.rows)return;
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();selectQuestion();return;}
+  if(!["ArrowLeft","ArrowRight","Home","End","Escape"].includes(e.key))return;
+  e.preventDefault();
+  const j=recSelection()??comparisonItems()[2];
+  recovery.cursor=e.key==="Escape"?null:e.key==="Home"?0:e.key==="End"?14:
+    Math.max(0,Math.min(14,j+(e.key==="ArrowLeft"?-1:1)));
+  updateReadout();
+});
+
+const rxMetric = find("rxMetric");
+function drawReceiver() {
+  refreshComparison();
+  if (modelVersion !== "v5") { rxCache = null; return; }
+  const split = rxOutcome.value === "split";
+  rxLegend.hidden = !split;
+  rxOutcome.closest(".receiver").classList.toggle("split",split);
+  const sample = result.version === "v5" && result.receiverSample;
+  const pending = result.id !== generation && !atDefaults();
+  if (!sample || pending) {
+    clearIndividuals(); find("rxMeans").replaceChildren(); find("rxMeansNote").textContent = "";
+    find("rxValues").replaceChildren(); rxCache = null; return;
+  }
+  const items = comparisonItems(), key = rxItem.value;
+  // Both views use exactly the same observations and individual posterior estimates.
+  if (!rxCache || rxCache.sample !== sample || rxCache.key !== key) {
+    const bank = questionBank(sample.params);
+    for (let j = 0; j < bank.length; j++)
+      rxItem.options[3+j].textContent = "Q"+(j+1)+" · "+levels[Math.floor(j/5)]+" · β = "+bank[j].toFixed(2);
+    const rows = comparisonRows(sample,bank,items,null);
+    const cache = {sample,key,bank,items,rows,split,series:null};
+    rxCache = cache;
+    clearIndividuals();
+    computeIndividuals(cache,() => rxCache === cache && modelVersion === "v5",state => {
+      cache.scatter = state; drawIndividualScatter(cache);
+    });
+  }
+  if (!rxCache.series || rxCache.split !== split) {
+    const cache = rxCache;
+    cache.split = split;
+    if (split && !cache.byOutcome) {
+      cache.byOutcome = rxGroups.map(g => ({...g,rows:comparisonRows(sample,cache.bank,items,g.outcome)}));
+    }
+    cache.series = split ? cache.byOutcome : [{rows:cache.rows,color:"#186c66"}];
+    find("rxValues").innerHTML = cache.series.map(group => {
+      const header = split ? '<tr class="rx-group"><th colspan="6"><i class="dot" style="--c:'+group.color+'"></i>'+group.label+'</th></tr>' : "";
+      return header + group.rows.map(({prediction,simulated},k) => {
+        const obs = simulated.n ? simulated : null;
+        const pct = m => m ? (100*m.score/14).toFixed(1)+"%" : "—";
+        const theta = m => m ? m.theta.toFixed(2) : "—";
+        return "<tr><th>"+bins[k]+"%</th><td>"+fmt.format(simulated.n)+"</td><td>"+pct(prediction)+
+          "</td><td>"+pct(obs)+"</td><td>"+theta(prediction)+"</td><td>"+theta(obs)+"</td></tr>";
+      }).join("");
+    }).join("");
+  }
+  if (rxCache.scatter) drawIndividualScatter(rxCache);
+  drawReceiverSeries(find("rxMeans"),rxCache.series,rxMetric.value);
+  find("rxMeansNote").textContent = rxMetric.value === "score"
+    ? "Mean accuracy on the 14 other questions in each confidence bin."
+    : "Each dot shows mean true θ " + (split ? "for one outcome " : "") + "in that confidence bin.";
+}
+rxItem.onchange = rxOutcome.onchange = rxMetric.onchange = drawReceiver;
+function render(){
+  drawReceiver();
+  if (find("emitterExtras").open) { drawPlot(); readValues(); drawDiagnostics(); drawConfidenceGroups(); drawEstimates(); }
+}
+find("emitterExtras").addEventListener("toggle",render);
 const toggle=find("settingsToggle");
 toggle.onclick=()=>{
   const open=document.body.classList.toggle("editing");
@@ -665,7 +1426,7 @@ svg.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")pick(e);});
 svg.addEventListener("click",pick);
 if(window.ResizeObserver){
   const observer=new ResizeObserver(render);
-  for(const name of ["plot","discrimination","calibration","groupWrong","groupRight","estimateFrame"])observer.observe(find(name));
+  for(const name of ["plot","discrimination","calibration","groupWrong","groupRight","estimateFrame","rxScatterFrame","rxMeans","recoveryChart"])observer.observe(find(name));
 }else window.addEventListener("resize",render);
 render();
 if(!failedWorker)requestCurrent();
